@@ -13,12 +13,11 @@ repository is a monorepo built with pnpm workspaces and Turborepo under the
 ## Foundation status
 
 The architecture is owner-approved and the repository foundation is being built in
-stages (F0–F9 in the foundation plan). **F0–F7 are complete. F8's CI workflow is
-authored and locally validated, but GitHub activation and branch protection are pending
-explicit owner approval.** The next unstarted stage is F9, after F8 is activated.
+stages (F0–F9 in the foundation plan). **F0–F8 are complete.** The next stage is F9.
 
 - F0: implementation approval, prerequisites verified, and Git initialized locally on
-  `main`; no commits and no remote exist yet.
+  `main` (the initial commit, public GitHub remote, and push followed in F8 after
+  explicit owner approval).
 - F1: root workspace files, formatting/linting/typecheck tooling, root devDependencies,
   and `pnpm-lock.yaml` created. Verified inside **WSL 2 Ubuntu 26.04.1** with exact Linux
   **Node.js 26.15.1** and **pnpm 12.31.0**; Turbo 2.11.19 runs.
@@ -55,16 +54,20 @@ explicit owner approval.** The next unstarted stage is F9, after F8 is activated
   formatting, lint, forced-fresh typecheck/test/build, Prisma validation, integration
   tests with env from `.env`, and live API + web smoke all passed — **80 unit tests**
   and **10 integration tests**. No source changes were needed.
-- F8 (local workflow complete, GitHub activation pending): `.github/workflows/ci.yml`
-  defines `install`, `static`, `unit`, `build`, `integration` (fresh pinned PostgreSQL
-  and Redis services), `security` (frozen-lockfile check, `pnpm audit --prod
---audit-level=high`, checksum-verified gitleaks 8.30.1 full-history scan), and the
-  aggregate `ci-gate` check. Third-party actions are pinned to full commit SHAs; no
-  secrets, deploy steps, or remote Turbo cache are used. Validated locally with
-  actionlint 1.7.12, audit, gitleaks, and a clean-copy command run. See
-  [`docs/deployment/ci.md`](docs/deployment/ci.md). Initial commit, GitHub
-  repository/remote, push, the first GitHub Actions run, and `main` branch protection
-  require explicit owner approval and have not been done.
+- F8: `.github/workflows/ci.yml` and [`docs/deployment/ci.md`](docs/deployment/ci.md)
+  define and run the CI pipeline: `install`, `static`, `unit`, `build`, `integration`
+  (fresh pinned PostgreSQL and Redis services), `security` (frozen-lockfile check,
+  `pnpm audit --prod --audit-level=high`, checksum-verified gitleaks 8.30.1 full-history
+  scan), and the aggregate `ci-gate` check. Third-party actions are pinned to full
+  commit SHAs; no secrets, deploy steps, or remote Turbo cache are used. After explicit
+  owner approval: initial commit `17a8426` was pushed to the public GitHub repository
+  [usmanahmad8/widgetforge](https://github.com/usmanahmad8/widgetforge) on `main`;
+  [CI run 53055442487](https://github.com/usmanahmad8/widgetforge/actions/runs/53055442487)
+  passed all seven jobs; `main` is protected (strict `ci-gate`, 1 approving review,
+  stale-approval dismissal, conversation resolution, admins enforced, no force-push or
+  deletion); Actions SHA pinning is required; default workflow permissions are read;
+  native secret scanning and push protection are enabled. A PR needs a second reviewer
+  because the single owner account cannot approve its own PR under these settings.
 - F9: foundation exit review and Phase 0 handoff — not started.
 
 **Development environment on this Windows host:** native Windows `turbo.exe` is blocked
@@ -72,22 +75,24 @@ by Windows Smart App Control, so **run project commands inside WSL Ubuntu**, not
 Windows PowerShell. WSL runs the Linux Turbo binary under the same exact Node/pnpm pins
 and Windows security is not modified. See [Working in WSL](#working-in-wsl) below.
 
-There is no dashboard, editor, publishing feature, database schema/migration, or CI
-workflow yet. The web app is a single shell page and the API exposes only the two health
-endpoints. Do not treat planned paths in the foundation plan as existing features.
+There is no dashboard, editor, publishing feature, database schema/migration, or
+deployment automation yet. CI (lint, types, tests, build, integration, security, and
+`ci-gate`) is active on GitHub. The web app is a single shell page and the API exposes
+only the two health endpoints. Do not treat planned paths in the foundation plan as
+existing features.
 
 ## Approved toolchain
 
-| Tool            | Approved setting                        |
-| --------------- | --------------------------------------- |
-| Repository host | GitHub                                  |
-| CI provider     | GitHub Actions (workflows arrive in F8) |
-| Node.js         | **26.15.1 LTS**, exact pin              |
-| Package manager | **pnpm 12.31.0**, exact pin             |
-| Formatting      | Prettier                                |
-| Linting         | ESLint with TypeScript support          |
-| Type checking   | TypeScript strict mode                  |
-| Monorepo        | pnpm workspaces + Turborepo             |
+| Tool            | Approved setting                      |
+| --------------- | ------------------------------------- |
+| Repository host | GitHub                                |
+| CI provider     | GitHub Actions (workflow added in F8) |
+| Node.js         | **26.15.1 LTS**, exact pin            |
+| Package manager | **pnpm 12.31.0**, exact pin           |
+| Formatting      | Prettier                              |
+| Linting         | ESLint with TypeScript support        |
+| Type checking   | TypeScript strict mode                |
+| Monorepo        | pnpm workspaces + Turborepo           |
 
 Root development tooling versions are exact-pinned in `package.json` and recorded in
 `pnpm-lock.yaml`.
@@ -228,13 +233,12 @@ excluded from Prettier reformatting so the architecture record stays stable.
 ├── apps/api/                                                   NestJS API shell: /healthz + /readyz, security/limits/logger/shutdown (F5, complete)
 ├── apps/web/                                                   Next.js App Router shell, Tailwind + shadcn/ui Button, security headers (F6, complete)
 ├── infrastructure/docker/                                      compose.yaml + README for local PostgreSQL/Redis (F3, complete)
-├── .github/workflows/ci.yml                                    CI pipeline authored locally; GitHub activation pending approval (F8)
-└── docs/deployment/ci.md                                       CI runbook, security policy, branch-protection steps (F8)
+├── .github/workflows/ci.yml                                    active GitHub Actions CI pipeline, pinned actions/services (F8, complete)
+└── docs/deployment/ci.md                                       CI runbook, security policy, verified branch-protection settings (F8, complete)
 ```
 
-Next stage: F8 GitHub activation (initial commit, remote, push, first workflow run, and
-`main` branch protection) after explicit owner approval, then F9 exit review. Later
-architecture phases add worker, embed, AI, widget, and editor packages only when needed.
+Next stage: F9 foundation exit review and Phase 0 handoff. Later architecture phases add
+worker, embed, AI, widget, and editor packages only when needed.
 
 ## Safety and workflow rules
 
