@@ -1,0 +1,247 @@
+# WidgetForge
+
+WidgetForge is an independent, open-source, cloud-hosted website widget builder. This
+repository is a monorepo built with pnpm workspaces and Turborepo under the
+[AGPL-3.0-only](LICENSE) license.
+
+- Engineering rules: [`AGENTS.md`](AGENTS.md)
+- Architecture documentation: [`docs/architecture/README.md`](docs/architecture/README.md)
+- Foundation implementation plan:
+  [`docs/architecture/plans/repository-foundation-plan.md`](docs/architecture/plans/repository-foundation-plan.md)
+- CI runbook and security policy: [`docs/deployment/ci.md`](docs/deployment/ci.md)
+
+## Foundation status
+
+The architecture is owner-approved and the repository foundation is being built in
+stages (F0–F9 in the foundation plan). **F0–F7 are complete. F8's CI workflow is
+authored and locally validated, but GitHub activation and branch protection are pending
+explicit owner approval.** The next unstarted stage is F9, after F8 is activated.
+
+- F0: implementation approval, prerequisites verified, and Git initialized locally on
+  `main`; no commits and no remote exist yet.
+- F1: root workspace files, formatting/linting/typecheck tooling, root devDependencies,
+  and `pnpm-lock.yaml` created. Verified inside **WSL 2 Ubuntu 26.04.1** with exact Linux
+  **Node.js 26.15.1** and **pnpm 12.31.0**; Turbo 2.11.19 runs.
+- F2: `packages/validation` (`@widgetforge/validation`) provides typed environment
+  schemas/loaders for API, web server, browser-safe public env, test, and Compose
+  variables with redacted fail-fast errors. Zod 4.6.7 is pinned; **39 tests pass**.
+- F3: `infrastructure/docker/compose.yaml` and
+  [`infrastructure/docker/README.md`](infrastructure/docker/README.md) define pinned
+  local **PostgreSQL 18.6** and **Redis 8.10** services (loopback-only ports, named
+  volumes, healthchecks, credentials from `.env`). Both services are running healthy on
+  this host.
+- F4: `packages/database` (`@widgetforge/database`) pins Prisma **7.10.1**, defines the
+  model-less schema/config, lazy client factory, and `SELECT 1` connectivity probe. It
+  confirms Prisma validate/generate work without placeholder tables; **9 unit tests**
+  and **1 live PostgreSQL integration test** pass. No domain tables or migrations exist
+  yet.
+- F5: `apps/api` (`@widgetforge/api`) is a NestJS **12.8.0** ESM shell with typed env
+  injection, `GET /healthz` liveness, and `GET /readyz` readiness against real PostgreSQL
+  and Redis (200 ready, 503 safe summary when a dependency is down). It includes the
+  global validation pipe, Helmet/security headers, explicit CORS allowlist, 512 KiB body
+  limits, request timeouts, a log-level-aware redacting JSON logger, and graceful
+  shutdown. **21 unit tests** and **9 Supertest integration tests** pass. See
+  [`apps/api/README.md`](apps/api/README.md).
+- F6: `apps/web` (`@widgetforge/web`) is a **Next.js 16.5.3** App Router shell with
+  React 19.3.1, Tailwind CSS 4.3.5, strict TypeScript, and a minimal **shadcn/ui**
+  baseline (Button only). The real shell page honestly states that domain features are
+  not built yet and links to the API health endpoint. It validates public vs server env,
+  ships a baseline security-header/CSP helper, and fails the build if server-only env
+  leaks into client bundles. **11 unit tests** pass; the production build succeeds with
+  placeholder public env and renders with production headers. See
+  [`apps/web/README.md`](apps/web/README.md).
+- F7: local verification pass completed on 2027-01-01 against healthy local PostgreSQL
+  and Redis and a gitignored root `.env` copied from `.env.example`: frozen install,
+  formatting, lint, forced-fresh typecheck/test/build, Prisma validation, integration
+  tests with env from `.env`, and live API + web smoke all passed — **80 unit tests**
+  and **10 integration tests**. No source changes were needed.
+- F8 (local workflow complete, GitHub activation pending): `.github/workflows/ci.yml`
+  defines `install`, `static`, `unit`, `build`, `integration` (fresh pinned PostgreSQL
+  and Redis services), `security` (frozen-lockfile check, `pnpm audit --prod
+--audit-level=high`, checksum-verified gitleaks 8.30.1 full-history scan), and the
+  aggregate `ci-gate` check. Third-party actions are pinned to full commit SHAs; no
+  secrets, deploy steps, or remote Turbo cache are used. Validated locally with
+  actionlint 1.7.12, audit, gitleaks, and a clean-copy command run. See
+  [`docs/deployment/ci.md`](docs/deployment/ci.md). Initial commit, GitHub
+  repository/remote, push, the first GitHub Actions run, and `main` branch protection
+  require explicit owner approval and have not been done.
+- F9: foundation exit review and Phase 0 handoff — not started.
+
+**Development environment on this Windows host:** native Windows `turbo.exe` is blocked
+by Windows Smart App Control, so **run project commands inside WSL Ubuntu**, not from
+Windows PowerShell. WSL runs the Linux Turbo binary under the same exact Node/pnpm pins
+and Windows security is not modified. See [Working in WSL](#working-in-wsl) below.
+
+There is no dashboard, editor, publishing feature, database schema/migration, or CI
+workflow yet. The web app is a single shell page and the API exposes only the two health
+endpoints. Do not treat planned paths in the foundation plan as existing features.
+
+## Approved toolchain
+
+| Tool            | Approved setting                        |
+| --------------- | --------------------------------------- |
+| Repository host | GitHub                                  |
+| CI provider     | GitHub Actions (workflows arrive in F8) |
+| Node.js         | **26.15.1 LTS**, exact pin              |
+| Package manager | **pnpm 12.31.0**, exact pin             |
+| Formatting      | Prettier                                |
+| Linting         | ESLint with TypeScript support          |
+| Type checking   | TypeScript strict mode                  |
+| Monorepo        | pnpm workspaces + Turborepo             |
+
+Root development tooling versions are exact-pinned in `package.json` and recorded in
+`pnpm-lock.yaml`.
+
+## Working in WSL
+
+All project commands on this Windows host run in **WSL 2 Ubuntu 26.04.1** (user `dell`).
+This is required because Windows Smart App Control blocks the native Windows `turbo.exe`;
+the Linux Turbo binary inside WSL runs normally without changing Windows security.
+
+Installed inside WSL (verified 2026-12-31):
+
+- Node.js **v26.15.1** at `/home/dell/.local/bin/node`
+- pnpm **12.31.0** at `/home/dell/.local/bin/pnpm`
+- Linux npm 11.21.3 (bundled with Node; informational)
+- Repository: `/mnt/d/Usman/widgetforge/widgetforge-opencode-system/widgetforge-opencode-system`
+
+Open an Ubuntu shell from PowerShell:
+
+```powershell
+wsl -d Ubuntu
+```
+
+Then, inside Ubuntu:
+
+```bash
+cd /mnt/d/Usman/widgetforge/widgetforge-opencode-system/widgetforge-opencode-system
+node --version          # v26.15.1
+pnpm --version          # 12.31.0
+pnpm exec turbo --version   # 2.11.19
+```
+
+Or run a single command from PowerShell without opening the Ubuntu prompt:
+
+```powershell
+wsl -d Ubuntu -- bash -lc 'cd /mnt/d/Usman/widgetforge/widgetforge-opencode-system/widgetforge-opencode-system && pnpm format:check'
+```
+
+**Do not use Windows-native Turbo commands on this host** — PowerShell's `pnpm build`,
+`typecheck`, `test`, `dev`, `db:*`, and `clean` invoke the blocked Windows binary and
+fail with `spawn UNKNOWN`. Windows security must not be disabled or bypassed to work
+around it.
+
+## Host prerequisites (Windows + Docker)
+
+- **WSL 2 with Ubuntu** installed and initialized (required for the Linux toolchain).
+- **Docker Desktop** with a running engine and Docker Compose (needed from F3 onward for
+  local PostgreSQL and Redis). Docker Desktop uses the WSL 2 backend.
+  - From PowerShell: `docker info --format '{{.ServerVersion}}'` should exit 0.
+  - Docker Desktop CLI/Compose: `docker --version` (29.10.2) and
+    `docker compose version` (v5.8.1 on this host).
+  - If a fresh PowerShell window does not find `docker`, open a new terminal or add the
+    per-user Docker bin directory to that session only:
+    `$env:Path = "$env:LOCALAPPDATA\Programs\DockerDesktop\resources\bin;$env:Path"`
+    (never use `setx` for `PATH`).
+- **Git** 2.53.0.windows.2 on the Windows `PATH` (used for local Git operations; the repo
+  is also visible to WSL at `/mnt/d/...`).
+- The Windows-host Node/pnpm installations (v26.15.1 / 12.31.0) exist, but Turbo must be
+  run through the WSL Linux toolchain described above.
+
+## Getting started
+
+`.env.example` documents the foundation variables and safe local placeholders. Docker
+Compose and the Prisma CLI read the root `.env` when present, and the web Next.js config
+loads the root `.env` when present without overriding exported variables. The API does
+not load `.env` itself, so export its variables in the shell (or configure them in your
+process manager) before starting it. Inside WSL:
+
+```bash
+cd /mnt/d/Usman/widgetforge/widgetforge-opencode-system/widgetforge-opencode-system
+cp .env.example .env        # then edit local-only values; never commit .env
+pnpm install --frozen-lockfile
+pnpm format:check
+pnpm lint
+```
+
+**Never commit `.env` or real credentials.** The `.env.example` file contains placeholders
+only; real local values belong in a gitignored `.env` file. On this host a local
+gitignored `.env` copied from `.env.example` now exists for the F7 verification pass
+(placeholders only; not printed or tracked). For a local API smoke start, see
+[`apps/api/README.md`](apps/api/README.md).
+
+## Local PostgreSQL and Redis (Docker, F3)
+
+Local development services are defined in
+[`infrastructure/docker/compose.yaml`](infrastructure/docker/compose.yaml); full usage
+and the destructive-command warning are in
+[`infrastructure/docker/README.md`](infrastructure/docker/README.md). They are **local
+development only**, not production, and bind to `127.0.0.1` only.
+
+From **Windows PowerShell** at the repository root (Docker Desktop running):
+
+```powershell
+# Validate rendered config (uses placeholder .env.example values for safety)
+docker compose --env-file .env.example -f infrastructure/docker/compose.yaml config
+
+# Start after creating a gitignored .env from .env.example and setting local values
+docker compose --env-file .env -f infrastructure/docker/compose.yaml up -d --wait
+docker compose --env-file .env -f infrastructure/docker/compose.yaml ps
+```
+
+**Never run `docker compose ... down -v` without explicit approval** — it deletes the
+local PostgreSQL and Redis volumes. On this host the F3 verification started both
+services healthy using `--env-file .env.example` placeholder credentials; they remain
+running locally for later foundation steps. WSL can reach them at `127.0.0.1:5432` and
+`127.0.0.1:6379`.
+
+## Root commands (run inside WSL Ubuntu)
+
+| Command                                                          | Purpose                                                                                                                          |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm format`                                                    | Format the repository with Prettier                                                                                              |
+| `pnpm format:check`                                              | Verify formatting without changing files                                                                                         |
+| `pnpm lint`                                                      | Run ESLint across the repository                                                                                                 |
+| `pnpm build`                                                     | Build all workspace packages via Turborepo (currently 4; web build needs `NEXT_PUBLIC_API_BASE_URL` or root `.env`)              |
+| `pnpm typecheck`                                                 | Type-check all workspace packages (currently 4; web runs `next typegen` first)                                                   |
+| `pnpm test`                                                      | Run unit tests via Turborepo (currently 4 packages / 80 tests)                                                                   |
+| `pnpm test:integration`                                          | DB probe + API health/readiness tests against live services; export `DATABASE_URL` and `REDIS_URL` (or `TEST_*` overrides) first |
+| `pnpm dev`                                                       | Start persistent dev tasks — currently only `apps/web` (`next dev`, default port 3000; API has `build` + `start` only)           |
+| `pnpm db:validate`, `pnpm db:generate`, `pnpm db:migrate:deploy` | Prisma database tasks (`packages/database`; see its README)                                                                      |
+| `pnpm clean`                                                     | Run package `clean` tasks (once packages define them)                                                                            |
+
+Existing approved documentation (`AGENTS.md`, `.opencode/`, and `docs/`) is intentionally
+excluded from Prettier reformatting so the architecture record stays stable.
+
+## Workspace layout
+
+```text
+.
+├── AGENTS.md, README-OPENCODE.md, opencode.jsonc, .opencode/   existing engineering bundle
+├── docs/architecture/                                           accepted design and plans
+├── package.json, pnpm-workspace.yaml, pnpm-lock.yaml            root workspace
+├── turbo.json, tsconfig.base.json                              monorepo and strict TS baseline
+├── eslint.config.mjs, .prettierrc.json, .prettierignore        lint/format baseline
+├── .npmrc, .nvmrc, .gitignore, .editorconfig, .env.example     developer configuration
+├── packages/validation/                                        typed env validation (F2, complete)
+├── packages/database/                                          Prisma client factory + probe, model-less schema (F4, complete)
+├── apps/api/                                                   NestJS API shell: /healthz + /readyz, security/limits/logger/shutdown (F5, complete)
+├── apps/web/                                                   Next.js App Router shell, Tailwind + shadcn/ui Button, security headers (F6, complete)
+├── infrastructure/docker/                                      compose.yaml + README for local PostgreSQL/Redis (F3, complete)
+├── .github/workflows/ci.yml                                    CI pipeline authored locally; GitHub activation pending approval (F8)
+└── docs/deployment/ci.md                                       CI runbook, security policy, branch-protection steps (F8)
+```
+
+Next stage: F8 GitHub activation (initial commit, remote, push, first workflow run, and
+`main` branch protection) after explicit owner approval, then F9 exit review. Later
+architecture phases add worker, embed, AI, widget, and editor packages only when needed.
+
+## Safety and workflow rules
+
+- Never read, print, or commit real `.env` files, keys, credentials, or secrets.
+- Never run destructive commands such as `docker compose down -v`, `prisma migrate reset`,
+  hard resets, or force pushes without explicit approval. Destructive commands are not
+  exposed as root scripts.
+- No production deployment, production migration, secret rotation, or publish/push is
+  performed by the foundation tooling.
+- Follow [`AGENTS.md`](AGENTS.md) before changing code or architecture.

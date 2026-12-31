@@ -1,0 +1,43 @@
+{
+  "name": "@widgetforge/database",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Prisma database package for WidgetForge",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "node scripts/with-generated-client.mjs tsc -p tsconfig.build.json",
+    "typecheck": "node scripts/with-generated-client.mjs tsc -p tsconfig.json --noEmit",
+    "test": "node scripts/with-generated-client.mjs vitest run --config vitest.config.ts",
+    "test:integration": "node scripts/with-generated-client.mjs vitest run --config vitest.integration.config.ts",
+    "lint": "eslint src test scripts vitest.config.ts vitest.integration.config.ts prisma7.config.ts",
+    "db:validate": "prisma validate",
+    "db:generate": "node scripts/with-generated-client.mjs",
+    "prisma:validate": "prisma validate",
+    "prisma:generate": "node scripts/with-generated-client.mjs",
+    "db:migrate:dev": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "dotenv": "18.0.10",
+    "prisma": "7.10.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

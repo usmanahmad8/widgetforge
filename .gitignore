@@ -1,0 +1,33 @@
+# Environment files and secrets (never commit real values)
+.env
+.env.*
+!.env.example
+
+# Dependencies and package-manager state
+node_modules/
+.pnpm-store/
+.pnpm-debug.log*
+
+# Build, cache, and test output
+dist/
+.next/
+.turbo/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Generated Prisma client and local database artifacts
+packages/database/src/generated/
+packages/database/generated/
+
+# Logs and local runtime files
+*.log
+*.pid
+*.local
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

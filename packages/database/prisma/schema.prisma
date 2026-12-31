@@ -1,0 +1,15 @@
+// WidgetForge Prisma schema.
+//
+// F4 intentionally defines no domain models or migrations: the first domain schema and
+// baseline migration are the Phase 0 deliverable from the accepted publishing
+// architecture (design section 8.2). This file and prisma7.config.ts establish the
+// datasource/generator wiring and scripts only.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

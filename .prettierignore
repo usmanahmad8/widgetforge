@@ -1,0 +1,21 @@
+# Existing engineering bundle and approved architecture documentation are not reformatted
+# by the tooling baseline; code and new developer docs are formatted normally.
+AGENTS.md
+README-OPENCODE.md
+opencode.jsonc
+.opencode/
+docs/
+
+# Dependencies, generated output, and lockfiles
+node_modules/
+dist/
+.next/
+.turbo/
+coverage/
+pnpm-lock.yaml
+packages/database/src/generated/
+
+# Environment files and local artifacts
+.env
+.env.*
+*.log

@@ -1,0 +1,38 @@
+{
+  "name": "widgetforge",
+  "version": "0.0.0",
+  "private": true,
+  "description": "WidgetForge — open-source website widget builder monorepo",
+  "license": "AGPL-3.0-only",
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": "26.15.1",
+    "pnpm": "12.31.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev --parallel",
+    "build": "turbo run build",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:integration": "turbo run test:integration",
+    "db:validate": "turbo run db:validate",
+    "db:generate": "turbo run db:generate",
+    "db:migrate:deploy": "turbo run db:migrate:deploy",
+    "clean": "turbo run clean"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.12",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.3.0",
+    "globals": "17.15.1",
+    "prettier": "3.10.3",
+    "turbo": "2.11.19",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.79.0",
+    "vitest": "5.1.2"
+  }
+}
