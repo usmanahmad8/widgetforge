@@ -163,7 +163,7 @@ token was never printed) and read back to verify:
 | Setting | Verified state |
 | --- | --- |
 | `main` required status check | `ci-gate`, `strict: true` (branch must be up to date) |
-| Required pull-request review | 1 approving review; stale approvals dismissed on new commits; code-owner review not required; last-push approval not required |
+| Required pull-request review | Pull request required; **0 required approving reviews** (owner-approved solo-maintainer adjustment because the single owner account cannot approve its own PR); stale approvals dismissed if reviews are used; code-owner review not required; last-push approval not required |
 | Conversation resolution | Required |
 | Administrator enforcement | Enabled (no bypass); force pushes and deletions blocked; linear history not required; branch not locked |
 | Workflow permissions | Default `read`; PR approval by Actions disabled (already set; re-verified) |
@@ -174,14 +174,15 @@ token was never printed) and read back to verify:
 | Dependabot security updates | Disabled (not changed) |
 
 The repository is public; branch protection and secret scanning/push protection were
-already available. Because `main` requires an approving review with admin enforcement
-and no bypass, the single owner account cannot approve its own pull request: merging a
-PR requires a second reviewer/account, or a deliberate owner-approved change to the
-protection settings. Direct pushes to `main` are blocked.
+already available. `main` still requires a pull request, strict `ci-gate`, conversation
+resolution, and admin enforcement with no bypass; direct pushes and force pushes are
+blocked. The owner initially approved 1 required approving review, then approved a
+solo-maintainer adjustment to **0 required approving reviews** on 2027-01-01 because the
+single owner account cannot approve its own PR. A second reviewer can be re-enabled at
+any time if a collaborator is added; the adjustment is recorded in the foundation plan.
 
 Activation verification used the `push` run on `main`; the follow-up documentation pull
-request exercises the `pull_request` trigger (and cannot self-merge under the
-required-review protection).
+request (PR #1) exercises the `pull_request` trigger.
 
 ### Reproducible runbook (for future repositories or recovery)
 
@@ -215,7 +216,7 @@ API client for future changes; never paste tokens into chat or logs.
 | Mirror workflow commands locally | ✅ F7 passed on the `.env` state (Node 26.15.1 / pnpm 12.31.0; unit, build, integration). F8 additionally ran a clean-copy simulation with no `.env`, `node_modules`, caches, or build outputs: frozen install, format:check, lint, typecheck (6 tasks), db:validate, 80 unit tests, and build with placeholder public env (4 tasks; 11-file client-bundle check) all passed. |
 | Create initial commit, GitHub repository/remote, push | ✅ Done 2027-01-01 — commit `17a8426` pushed to `origin/main` (`https://github.com/usmanahmad8/widgetforge`); working tree clean; `.env` ignored/untracked |
 | Run CI on GitHub and confirm all jobs + `ci-gate` green | ✅ Run `53055442487` (push to `main`) success — `install`, `static`, `unit`, `build`, `integration`, `security`, `ci-gate` all green. A follow-up docs pull request exercises the `pull_request` trigger. |
-| Configure `main` branch protection requiring `ci-gate` + review | ✅ Applied and read back (strict `ci-gate`, 1 approval, stale dismissal, conversation resolution, admins enforced, force-push/deletion blocked) |
+| Configure `main` branch protection requiring PR + `ci-gate` | ✅ Applied and read back (PR required, strict `ci-gate`, 0 required approvals by owner-approved solo-maintainer adjustment, stale dismissal setting retained, conversation resolution, admins enforced, force-push/deletion blocked) |
 | Enable GitHub-native secret scanning / push protection | ✅ Already enabled and verified enabled |
 | Enforce Actions SHA pinning | ✅ `sha_pinning_required: true` (enabled F8) |
 

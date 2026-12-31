@@ -63,11 +63,13 @@ stages (F0–F9 in the foundation plan). **F0–F8 are complete.** The next stag
   owner approval: initial commit `17a8426` was pushed to the public GitHub repository
   [usmanahmad8/widgetforge](https://github.com/usmanahmad8/widgetforge) on `main`;
   [CI run 53055442487](https://github.com/usmanahmad8/widgetforge/actions/runs/53055442487)
-  passed all seven jobs; `main` is protected (strict `ci-gate`, 1 approving review,
-  stale-approval dismissal, conversation resolution, admins enforced, no force-push or
-  deletion); Actions SHA pinning is required; default workflow permissions are read;
-  native secret scanning and push protection are enabled. A PR needs a second reviewer
-  because the single owner account cannot approve its own PR under these settings.
+  passed all seven jobs; `main` is protected (pull request required, strict `ci-gate`,
+  **0 required approving reviews** — an owner-approved solo-maintainer adjustment that
+  keeps PR + CI gating while allowing the single account to merge green PRs — plus
+  stale-approval dismissal, conversation resolution, admins enforced, and no force-push
+  or deletion); Actions SHA pinning is required; default workflow permissions are read;
+  native secret scanning and push protection are enabled. A second reviewer can be
+  re-enabled later if a collaborator is added.
 - F9: foundation exit review and Phase 0 handoff — not started.
 
 **Development environment on this Windows host:** native Windows `turbo.exe` is blocked
