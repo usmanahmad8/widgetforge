@@ -1,6 +1,6 @@
 # Repository Foundation Implementation Plan
 
-- Status: **Foundation in progress — F0–F6 COMPLETE (2026-12-31); F7 COMPLETE (2027-01-01); F8 workflow authored and locally validated (2027-01-01) — GitHub activation and branch protection pending explicit owner approval; F9 not started.** F0: kickoff decisions recorded, prerequisites verified, and local Git initialized on `main` after explicit owner confirmation (no remote, no commits). F1: root workspace files, lockfile, and root devDependencies created/installed; all F1 checks pass inside **WSL 2 Ubuntu 26.04.1** with Linux Node.js **26.15.1** and pnpm **12.31.0** (Turbo 2.11.19, Linux binary; native Windows `turbo.exe` remains blocked by Smart App Control and is not used). F2: `packages/validation` (`@widgetforge/validation`) implements typed Zod environment schemas/loaders for API, web server, web public, test, and Compose variables with redacted fail-fast errors; 39 tests pass and package build/typecheck/lint plus root checks pass in WSL. F3: `infrastructure/docker/compose.yaml` + README define pinned local PostgreSQL 18.6 and Redis 8.10 (loopback-only, named volumes, healthchecks, env-driven credentials); both services verified healthy and running. F4: `packages/database` (`@widgetforge/database`) pins Prisma 7.10.1 client/CLI/adapter, confirms the schema is valid and client generation works **without models** (no placeholder tables), exposes a lazy `createDatabaseClient`/`closeDatabaseClient` factory and `checkDatabaseConnection` `SELECT 1` probe; 9 unit tests and 1 live PostgreSQL integration test pass. F5: `apps/api` (`@widgetforge/api`, NestJS 12.8.0, ESM) provides typed config injection, `/healthz` liveness, `/readyz` readiness against real PostgreSQL + Redis, global validation pipe, Helmet/security headers, explicit CORS allowlist, body-size limits, request timeouts, log-level-aware structured redacting logger, and graceful shutdown; 21 unit tests and 9 Supertest integration tests pass (live ready 200 and unreachable-dependency 503). F6: `apps/web` (`@widgetforge/web`, Next.js 16.5.3 App Router, React 19.3.1, Tailwind CSS 4.3.5, shadcn/ui Button baseline, strict TypeScript) provides a minimal real shell page, validated public/server env separation, baseline security headers/CSP helper, and a client-bundle env-leak check wired into the build; 11 unit tests pass, the production build succeeds with placeholder public env, and the built page renders with the API health link and production security headers. F7: local verification passed on 2027-01-01 with a gitignored root `.env` copied from `.env.example` and healthy Docker PostgreSQL/Redis: frozen install, format, lint, forced-fresh typecheck/test/build (80 unit tests; web build read root `.env`), `db:validate`, 10 integration tests using env sourced from local `.env`, and live API/web smoke (web `/` 200, health link 200, API `/healthz` and `/readyz` 200) all pass; no source changes were needed. F8 (local part): `.github/workflows/ci.yml` and `docs/deployment/ci.md` implement the full §7 pipeline (install, static, unit, build, integration with pinned PostgreSQL/Redis services, security with frozen-lockfile check + `pnpm audit --prod --audit-level=high` + checksum-verified gitleaks 8.30.1 full-history scan, and `ci-gate`), with least-privilege `contents: read`, pinned action commit SHAs, no secrets, and no deploy steps; validated locally with actionlint 1.7.12, gitleaks, audit, and a clean-copy run of the commands (no `.env`/caches). No initial commit, GitHub repository/remote, push, CI run on GitHub, or branch protection has been created yet — those await explicit owner approval, so F8 is not fully complete. No domain models/migrations, publishing features, or production deployment code has been created.
+- Status: **Foundation in progress — F0–F6 COMPLETE (2026-12-31); F7 and F8 COMPLETE (2027-01-01); F9 not started.** F0: kickoff decisions recorded, prerequisites verified, and local Git initialized on `main` after explicit owner confirmation (no remote or commits at F0; see F8 for activation). F1: root workspace files, lockfile, and root devDependencies created/installed; all F1 checks pass inside **WSL 2 Ubuntu 26.04.1** with Linux Node.js **26.15.1** and pnpm **12.31.0** (Turbo 2.11.19, Linux binary; native Windows `turbo.exe` remains blocked by Smart App Control and is not used). F2: `packages/validation` (`@widgetforge/validation`) implements typed Zod environment schemas/loaders for API, web server, web public, test, and Compose variables with redacted fail-fast errors; 39 tests pass and package build/typecheck/lint plus root checks pass in WSL. F3: `infrastructure/docker/compose.yaml` + README define pinned local PostgreSQL 18.6 and Redis 8.10 (loopback-only, named volumes, healthchecks, env-driven credentials); both services verified healthy and running. F4: `packages/database` (`@widgetforge/database`) pins Prisma 7.10.1 client/CLI/adapter, confirms the schema is valid and client generation works **without models** (no placeholder tables), exposes a lazy `createDatabaseClient`/`closeDatabaseClient` factory and `checkDatabaseConnection` `SELECT 1` probe; 9 unit tests and 1 live PostgreSQL integration test pass. F5: `apps/api` (`@widgetforge/api`, NestJS 12.8.0, ESM) provides typed config injection, `/healthz` liveness, `/readyz` readiness against real PostgreSQL + Redis, global validation pipe, Helmet/security headers, explicit CORS allowlist, body-size limits, request timeouts, log-level-aware structured redacting logger, and graceful shutdown; 21 unit tests and 9 Supertest integration tests pass (live ready 200 and unreachable-dependency 503). F6: `apps/web` (`@widgetforge/web`, Next.js 16.5.3 App Router, React 19.3.1, Tailwind CSS 4.3.5, shadcn/ui Button baseline, strict TypeScript) provides a minimal real shell page, validated public/server env separation, baseline security headers/CSP helper, and a client-bundle env-leak check wired into the build; 11 unit tests pass, the production build succeeds with placeholder public env, and the built page renders with the API health link and production security headers. F7: local verification passed on 2027-01-01 with a gitignored root `.env` copied from `.env.example` and healthy Docker PostgreSQL/Redis: frozen install, format, lint, forced-fresh typecheck/test/build (80 unit tests; web build read root `.env`), `db:validate`, 10 integration tests using env sourced from local `.env`, and live API/web smoke (web `/` 200, health link 200, API `/healthz` and `/readyz` 200) all pass; no source changes were needed. F8 COMPLETE: `.github/workflows/ci.yml` and `docs/deployment/ci.md` implement the full §7 pipeline (install, static, unit, build, integration with pinned PostgreSQL/Redis services, security with frozen-lockfile check + `pnpm audit --prod --audit-level=high` + checksum-verified gitleaks 8.30.1 full-history scan, and `ci-gate`), with least-privilege `contents: read`, pinned action commit SHAs, no secrets, and no deploy steps; validated locally with actionlint 1.7.12, gitleaks, audit, and clean-copy commands, then activated on GitHub after explicit owner approval: initial commit `17a842660d051e3a037ef0772856dc78c804e8e5` pushed to public `https://github.com/usmanahmad8/widgetforge` (`main`), GitHub Actions run `53055442487` (push, 2026-12-31T23:27:57Z–23:29:29Z) passed all seven jobs (`install`, `static`, `unit`, `build`, `integration`, `security`, `ci-gate`), and `main` branch protection now requires a PR + strict `ci-gate` (0 required approvals by owner-approved solo-maintainer adjustment) with admins enforced, stale-approval dismissal, conversation resolution, and blocked force-push/deletion; actions SHA pinning required, default workflow permissions read, and native secret scanning/push protection enabled. No domain models/migrations, publishing features, or production deployment code has been created.
 - Scope: Repository and engineering foundation that Phase 0 builds on
 - Inputs: [`AGENTS.md`](../../../AGENTS.md), the [owner-approved Widget Publishing Architecture](../widget-publishing-design.md), and its [acceptance review, conditions, and human approval record](../reviews/widget-publishing-acceptance-review.md#human-architecture-approval-record)
 - Approved architecture reference: ADR-0001…0004, **owner-approved with conditions C-01 through C-12 on 2026-12-31**
@@ -212,13 +212,13 @@ Live local smoke: API started with env from `.env` returned `/healthz` 200 and `
 `.env`, returned `/` 200 with title `WidgetForge` and health link
 `http://localhost:3001/healthz`, and that linked URL returned 200; both processes were
 stopped. `git check-ignore .env` confirmed; `git ls-files .env` empty; no destructive
-database/volume commands. Remaining known state: there are still no commits (all files
-untracked; initial commit deferred until owner requests), so the tracked-files/clean-
-checkout exit criterion belongs to F8/F9 and the owner's commit decision.
+database/volume commands. At F7 completion there were still no commits (all files
+untracked; initial commit deferred until owner approval); the tracked-files/clean-
+checkout criterion was completed in F8 on 2027-01-01.
 
-**F8 status — LOCAL WORKFLOW COMPLETE (2027-01-01); GITHUB ACTIVATION PENDING OWNER
-APPROVAL:** `.github/workflows/ci.yml` (371 lines) and `docs/deployment/ci.md` implement
-the §7 CI plan locally. Triggers are `pull_request` and `push` to `main` only; top-level
+**F8 status — COMPLETE (2027-01-01; workflow locally validated, then activated on GitHub
+after explicit owner approval):** `.github/workflows/ci.yml` (371 lines) and
+`docs/deployment/ci.md` implement the §7 CI plan. Triggers are `pull_request` and `push` to `main` only; top-level
 `permissions: contents: read`; `ci-gate` has `permissions: {}`; every checkout sets
 `persist-credentials: false`; no `pull_request_target`, no secrets, no deploy/publish
 steps, no remote Turbo cache. Jobs: `install`; `static` (format:check, lint, typecheck,
@@ -246,12 +246,32 @@ known vulnerabilities; gitleaks 8.30.1 `git` scan passes on a temporary committe
 of repository content excluding local `.env`; clean-copy simulation (no `.env`,
 `node_modules`, caches, build outputs) passed frozen install, format:check, lint,
 typecheck (6 tasks), db:validate, unit tests (80), and build (4 tasks, placeholder
-public env only, client-bundle check 11 files). **Not yet done (blocked on explicit owner
-approval):** initial commit (currently 0 commits, all files untracked), GitHub
-repository/remote creation, push, running the workflow on GitHub, and configuring `main`
-branch protection requiring review + `ci-gate` plus GitHub-native secret scanning/push
-protection. The runbook is in `docs/deployment/ci.md`. **F8 is not fully complete and F9
-has not started.**
+public env only, client-bundle check 11 files). **GitHub activation (after explicit owner
+approval):** initial commit `17a842660d051e3a037ef0772856dc78c804e8e5` (author `USMAN
+AHMAD <117652461+usmanahmad8@users.noreply.github.com>`, 115 tracked files, no `.env` or
+build artifacts) on `main`; remote `origin` =
+`https://github.com/usmanahmad8/widgetforge.git` (public); `main` pushed and tracking
+`origin/main` (working tree clean; local gitignored `.env` remains untracked). GitHub
+Actions run `53055442487` (event `push`, commit `17a8426`, created
+`2026-12-31T23:27:57Z`, completed `2026-12-31T23:29:29Z`,
+`https://github.com/usmanahmad8/widgetforge/actions/runs/53055442487`) completed
+**success**: all seven jobs (`install`, `static`, `unit`, `build`, `integration`,
+`security`, `ci-gate`) succeeded with zero failed steps. GitHub settings applied and
+verified via API using the owner's existing credential helper (token never printed):
+`main` branch protection with a required pull request and strict required status check
+`ci-gate`, **0 required approving reviews** (owner-approved solo-maintainer adjustment
+from the plan's "plus review" wording because the single owner account cannot approve
+its own PR; a second reviewer can be re-enabled later), stale-approval dismissal
+setting retained for when reviews are used, required conversation resolution, admins
+enforced (no bypass), force pushes and deletions blocked (no required linear history;
+code-owner review not required; last-push approval not required); Actions permission
+`sha_pinning_required: true`; default workflow permissions already `read` with PR
+approval disabled; native secret scanning and push protection already enabled;
+Dependabot security updates, non-provider secret patterns, and validity checks remain
+disabled (not changed). Activation verification used the push run on `main`; the
+docs follow-up PR #1 exercises the `pull_request` trigger. The protection runbook and
+current settings are recorded in `docs/deployment/ci.md`. **F8 is complete; F9 has not
+started.**
 
 ---
 
@@ -360,8 +380,11 @@ before later steps):
   radix-nova Button, minimal real shell page, typed env boundary, baseline security
   headers/CSP helper, client-bundle check, unit tests, and README). All foundation
   apps/packages now exist; there are still no domain routes/models/migrations. F8 added
-  `.github/workflows/ci.yml` and `docs/deployment/ci.md` (CI workflow authored and
-  locally validated; not yet run on GitHub and branch protection not yet applied).
+  `.github/workflows/ci.yml` and `docs/deployment/ci.md`, then activated them after
+  explicit owner approval: initial commit `17a8426` on `main`, public GitHub remote
+  `https://github.com/usmanahmad8/widgetforge.git`, push `origin/main`, green GitHub
+  Actions run `53055442487` (all seven jobs), and `main` branch protection/security
+  settings applied.
   `node_modules/`, package `dist/`, `.next/`, generated `next-env.d.ts`, and
   `*.tsbuildinfo` are gitignored. F7 created the local gitignored root `.env` as a copy
   of `.env.example` (placeholders only) for the local verification pass; it is not
@@ -369,11 +392,18 @@ before later steps):
   `widgetforge-postgres-1` and `widgetforge-redis-1` are running healthy with named
   volumes `widgetforge_postgres_data` and `widgetforge_redis_data` (started with
   placeholder credentials from `--env-file .env.example`; ports bound to `127.0.0.1`).
-- **Git (F0 complete):** local repository initialized with `git init -b main` after
-  explicit Project Owner confirmation. **No commits and no remotes exist** (`git status`
-  shows all files untracked; `git remote -v` is empty). No GitHub remote or push has been
-  created; the initial commit is deferred until requested. `git` 2.53.0.windows.2 is
-  installed.
+- **Git (F0 initialized; F8 activated with explicit owner approval on 2027-01-01):**
+  local repository initialized with `git init -b main` in F0 after explicit Project
+  Owner confirmation. The owner then approved the initial commit, remote, push, CI, and
+  settings changes: initial commit
+  `17a842660d051e3a037ef0772856dc78c804e8e5` (`chore: initialize WidgetForge foundation
+  and CI workflow`, author `USMAN AHMAD
+  <117652461+usmanahmad8@users.noreply.github.com>`), remote `origin` =
+  `https://github.com/usmanahmad8/widgetforge.git` (public), `main` pushed and tracking
+  `origin/main`; working tree clean; `.env` remains gitignored/untracked. GitHub
+  Actions run `53055442487` passed all jobs; `main` branch protection and Actions
+  security settings applied (details in the F8 status block and
+  `docs/deployment/ci.md`). `git` 2.53.0.windows.2 is installed.
 - **Tool verification (2026-12-31):**
   - `node` **v26.15.1** at `C:\Program Files\nodejs\node.exe` — matches approved pin.
   - `npm` **11.14.0** at `C:\Program Files\nodejs\npm.ps1`.
@@ -482,16 +512,22 @@ before later steps):
     root `.env`, client-bundle check 11 static files), `db:validate`, integration tests
     with env from `.env` (4 tasks / 10 tests), and live API + web smoke (`/`, linked
     `/healthz`, `/readyz` all 200) all passed. No source changes were needed.
-  - **F8 CI workflow locally validated (2027-01-01; GitHub activation pending):**
-    `.github/workflows/ci.yml` authored with pinned action SHAs, exact Node/pnpm,
-    cached pnpm/Turbo stores, pinned PostgreSQL/Redis service containers, a security job
-    (frozen lockfile check, `pnpm audit --prod --audit-level=high`, checksum-verified
-    gitleaks 8.30.1 full-history secret scan), and `ci-gate`. `actionlint` 1.7.12 passes;
-    audit reports no known vulnerabilities; gitleaks passes on a temporary committed copy
-    without local `.env`; clean-copy command simulation (no `.env`/caches/build outputs)
-    passes install, format, lint, typecheck (6 tasks), db:validate, tests (80), and build
-    (4 tasks, placeholder public env only). Not yet run on GitHub; no commit, remote,
-    push, or branch protection has been made. Details in `docs/deployment/ci.md`.
+  - **F8 CI workflow validated and activated (2027-01-01):** `.github/workflows/ci.yml`
+    authored with pinned action SHAs, exact Node/pnpm, cached pnpm/Turbo stores, pinned
+    PostgreSQL/Redis service containers, a security job (frozen lockfile check,
+    `pnpm audit --prod --audit-level=high`, checksum-verified gitleaks 8.30.1
+    full-history secret scan), and `ci-gate`. `actionlint` 1.7.12 passes; audit reports
+    no known vulnerabilities; gitleaks passes on a temporary committed copy without
+    local `.env`; clean-copy command simulation (no `.env`/caches/build outputs) passes
+    install, format, lint, typecheck (6 tasks), db:validate, tests (80), and build
+    (4 tasks, placeholder public env only). After explicit owner approval: initial
+    commit `17a8426` pushed to public `https://github.com/usmanahmad8/widgetforge` on
+    `main`; GitHub Actions run `53055442487` passed all seven jobs (`install`, `static`,
+    `unit`, `build`, `integration`, `security`, `ci-gate`); `main` branch protection
+    applied/verified (strict `ci-gate`, 1 approval, stale-approval dismissal,
+    conversation resolution, admins enforced, force-push/deletion blocked); Actions
+    SHA-pinning required; default workflow permissions read; native secret scanning and
+    push protection enabled. Details in `docs/deployment/ci.md`.
 - F0 created no workspace files or package installs. F1 created the root files listed
   above, generated `pnpm-lock.yaml`, and installed root devDependencies in WSL (shared
   workspace `node_modules/`). F2 added `packages/validation` and its lockfile entry. F3
@@ -503,13 +539,15 @@ before later steps):
   packages; `@widgetforge/validation` gained a `require` export condition for Node 26
   `require(esm)` compatibility with Next's CommonJS config loader. F7 added no source
   changes; it created the local gitignored root `.env` from `.env.example` and verified
-  the full local workflow against healthy Compose services. No commits, production
-  pulls/deployments, or destructive commands were performed.
+  the full local workflow against healthy Compose services. F8 added the CI workflow and
+  runbook, then (after explicit owner approval) created initial commit `17a8426`, added
+  the public GitHub remote, pushed `main`, verified green GitHub Actions run
+  `53055442487`, and applied/verified `main` branch protection, Actions SHA pinning, and
+  security settings. No production pulls/deployments or destructive commands were
+  performed.
 
-Environment prerequisites are not architecture decisions. **F0–F7 are complete
-(2027-01-01; F0–F6 on 2026-12-31). F8 workflow is authored and locally validated, but
-its GitHub activation and branch protection are pending explicit owner approval; F9 has
-not started.**
+Environment prerequisites are not architecture decisions. **F0–F8 are complete
+(2027-01-01; F0–F6 on 2026-12-31); F9 has not started.**
 
 ---
 
@@ -1065,8 +1103,8 @@ prerequisites. No step includes deployment.
    - `git check-ignore .env` yes and `git ls-files .env` empty; no destructive DB/volume
      commands. No commits were created (files remain untracked until owner requests an
      initial commit); F8 CI workflow remains next.
-9. **F8 — CI workflow and branch protection (LOCAL WORKFLOW COMPLETE 2027-01-01;
-   GITHUB ACTIVATION PENDING OWNER APPROVAL).**
+9. **F8 — CI workflow and branch protection (COMPLETE 2027-01-01; workflow locally
+   validated, activated on GitHub after explicit owner approval).**
    - Added `.github/workflows/ci.yml` implementing all §7 stages as separate jobs:
      `install`, `static`, `unit`, `build`, `integration`, `security`, and `ci-gate`
      (`if: always()`, needs all six, succeeds only if every result is `success`).
@@ -1112,9 +1150,35 @@ prerequisites. No step includes deployment.
      local `.env` (1 commit, 115 files, no leaks); clean-copy simulation (no `.env`,
      `node_modules`, caches, or build outputs) passes frozen install, format:check, lint,
      typecheck (6 tasks), db:validate, 80 unit tests, and build (4 tasks, placeholder
-     public env only, 11-file client-bundle check). No initial commit, GitHub repo/remote,
-     push, GitHub workflow run, branch protection, or native secret-scanning setting has
-     been made; those await explicit owner approval (F8 not fully complete).
+     public env only, 11-file client-bundle check).
+   - GitHub activation (2027-01-01, after explicit owner approval): initial commit
+     `17a842660d051e3a037ef0772856dc78c804e8e5` (`chore: initialize WidgetForge
+     foundation and CI workflow`; author `USMAN AHMAD
+     <117652461+usmanahmad8@users.noreply.github.com>`; 115 files; no `.env` or build
+     artifacts staged) on `main`; remote `origin` added as
+     `https://github.com/usmanahmad8/widgetforge.git` (public); `main` pushed with
+     upstream tracking `origin/main` (working tree clean; local gitignored `.env`
+     untracked). GitHub Actions run `53055442487` (event `push`, commit `17a8426`,
+     created `2026-12-31T23:27:57Z`, completed `2026-12-31T23:29:29Z`,
+     `https://github.com/usmanahmad8/widgetforge/actions/runs/53055442487`) completed
+     **success**; `install` (11 steps), `build` (12), `security` (15), `unit` (12),
+     `static` (15), `integration` (14), and `ci-gate` (3) all succeeded with zero failed
+     steps. Using the owner's existing credential helper via GitHub API (token never
+     printed): `main` branch protection applied and read back — required pull request,
+     required status check `ci-gate` with `strict: true`, **0 required approving
+     reviews** (owner-approved solo-maintainer adjustment on 2027-01-01 from the
+     original 1-review setting because the single owner account cannot approve its own
+     PR; second reviewer can be re-enabled if a collaborator is added), dismiss stale
+     reviews setting retained, code-owner review not required, last-push approval not
+     required, required conversation resolution, admins enforced (no bypass), force
+     pushes and deletions blocked, no required linear history; Actions permission
+     `sha_pinning_required: true`; workflow default permissions already `read` with PR
+     approval disabled; native secret scanning and push protection already `enabled`.
+     Not changed: Dependabot security updates, non-provider secret patterns, and
+     validity checks remain disabled. Activation verification used the `main` push run
+     (run `53055442487`); follow-up docs PR #1 (branch `docs/f8-activation`) exercised
+     the `pull_request` trigger with run `53056033785` (all seven jobs success) and was
+     merged under the solo-maintainer protection. F8 is complete; F9 is next.
 10. **F9 — Foundation exit review and handoff.** Verify the exit criteria in §10, confirm
     the approved kickoff decisions were applied (GitHub, GitHub Actions, Node.js
     26.15.1, pnpm 12.31.0, Prettier, ESLint with TypeScript support, TypeScript strict,
@@ -1160,7 +1224,8 @@ The foundation is complete only when all of these are observed and reported:
 |---|---|---|
 | Docker Desktop 4.103.0 running and accessible (CLI 29.10.2, Compose v5.8.1, server 29.10.2); WSL 3.0.5.0 installed (Ubuntu default, version 2) | Environment prerequisite — **verified 2026-12-31** | Current OpenCode shell's inherited PATH lacks the Docker bin directory; a fresh PowerShell window should load it from the user PATH. Re-verify `docker info` before F3/F7. |
 | Node.js 26.15.1, npm 11.14.0, pnpm 12.31.0, Git 2.53.0.windows.2 on this host; Corepack absent (optional) | Verified 2026-12-31 | Pin exact Node/pnpm versions in `.nvmrc`, CI, `packageManager`; standalone pnpm install is acceptable; re-verify before later steps |
-| Git repository initialized locally on `main` in F0 after owner confirmation; no commits and no remote; GitHub/Actions approved | **F0 complete; F7 local pass complete; F8 workflow authored locally (2027-01-01)** | No GitHub remote/push has been created. All files remain untracked. F8 workflow files, `docs/deployment/ci.md`, local actionlint/audit/gitleaks/clean-copy validation are done, but running the pipeline on GitHub and configuring branch protection require an explicit owner-approved initial commit, GitHub repository/remote, and push. Do not commit/push/create a remote until the owner explicitly approves. |
+| Git repository initialized locally on `main` in F0 after owner confirmation; no commits and no remote; GitHub/Actions approved | **Resolved at F8 (2027-01-01)** | After explicit owner approval: initial commit `17a842660d051e3a037ef0772856dc78c804e8e5` on `main`, public GitHub remote `https://github.com/usmanahmad8/widgetforge.git`, push tracking `origin/main`, working tree clean, `.env` ignored/untracked. GitHub Actions runs `53055442487` (push) and `53056033785` (PR #1) passed all seven jobs; `main` branch protection (PR required, strict `ci-gate`, 0 required approvals, admins enforced, no force-push/deletion), Actions SHA pinning required, default workflow read permissions, and native secret scanning/push protection are live. |
+| Solo-maintainer merges with required review + no bypass | Resolved at F8 by owner-approved adjustment | The owner initially approved 1 required approving review, which blocked the single-account owner from merging PR #1. On 2027-01-01 the owner approved the solo-maintainer adjustment: required approving reviews set to 0 while keeping a pull request, strict `ci-gate`, conversation resolution, admin enforcement (no bypass), and blocked force-pushes/deletions. PR #1 was merged under this policy. A second reviewer can be re-enabled if a collaborator is added later. |
 | **Native Windows `turbo.exe` (`@turbo/windows-64@2.11.19`) blocked by Smart App Control / Code Integrity policy** — `spawn UNKNOWN` / event IDs 3033, 3077; `VerifiedAndReputablePolicyState=1` | **Worked around via WSL (F1 verified complete); native Windows Turbo remains unavailable** | Windows security was not modified or bypassed. Linux Node 26.15.1 + pnpm 12.31.0 are installed in WSL Ubuntu 26.04.1; Linux Turbo 2.11.19 runs successfully there. **All project commands on this host must run inside WSL**, not Windows-native PowerShell. If native Windows execution is ever required, owner/IT must resolve the Application Control policy. |
 | Root and package tooling installed through F6: Turbo 2.11.19, TypeScript 6.0.3 (compatible with typescript-eslint 8.79.0 and Next 16's ESLint config peer; TypeScript 7.1.2 is outside those ranges), Prettier 3.10.3, ESLint 10.17.0, Vitest 5.1.2, Zod 4.6.7, Prisma 7.10.1 (`prisma`/`@prisma/client`/`@prisma/adapter-pg`), dotenv 18.0.10, NestJS 12.8.0 (`common`/`core`/`platform-express`), helmet 9.0.0, class-validator 0.15.1, class-transformer 0.5.1, ioredis 6.2.0, reflect-metadata 0.2.2, rxjs 7.8.2, supertest 7.3.2, Next.js 16.5.3, React/React-DOM 19.3.1, Tailwind CSS/@tailwindcss/postcss 4.3.5, PostCSS 8.5.35, radix-ui 1.10.1, class-variance-authority 0.7.1, cn 0.5.2, tw-animate-css 1.5.0, shadcn 4.24.1; lockfile exact pins; Linux optional packages installed under WSL; pnpm 12 `allowBuilds` permits `@prisma/engines` and `prisma` build scripts | **Implemented/verified in WSL 2026-12-31** | Version choices are exact-pinned in package manifests/lockfile. lucide-react was removed because no icon is used. Docker images are pinned in Compose (F3). |
 | Next.js config loader (CommonJS) vs ESM-only workspace packages | Resolved at F6 | `next.config.ts` requires `@widgetforge/validation`; adding a `require` export condition to its ESM build works via Node 26's built-in `require(esm)`. `next typegen` and builds pass. Keep this bridge in mind if another ESM package is imported from a CJS-loaded config/tool. |

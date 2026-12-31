@@ -1,8 +1,19 @@
 # Continuous Integration (CI)
 
-Status: **F8 workflow authored and locally validated on 2027-01-01; GitHub-side
-activation and branch protection are pending explicit owner approval.** No commit,
-GitHub repository, remote, push, or branch-protection change has been made yet.
+Status: **F8 COMPLETE (2027-01-01) — workflow active on GitHub, first CI run green, and
+branch protection/security settings applied and verified after explicit owner approval.**
+
+- Repository: public `https://github.com/usmanahmad8/widgetforge` (default branch `main`)
+- Initial commit: `17a842660d051e3a037ef0772856dc78c804e8e5` (`chore: initialize
+  WidgetForge foundation and CI workflow`; author `USMAN AHMAD
+  <117652461+usmanahmad8@users.noreply.github.com>`; 115 tracked files; no `.env` or build
+  artifacts committed)
+- GitHub Actions run `53055442487` (event `push`, commit `17a8426`, created
+  `2026-12-31T23:27:57Z`, completed `2026-12-31T23:29:29Z`):
+  `https://github.com/usmanahmad8/widgetforge/actions/runs/53055442487` — **success**;
+  `install`, `static`, `unit`, `build`, `integration`, `security`, and `ci-gate` all
+  succeeded with zero failed steps.
+- Local `.env` remains gitignored and untracked; working tree clean.
 
 Workflow file: [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)
 
@@ -143,37 +154,56 @@ gitleaks git --no-banner --redact --exit-code 1 .
   reported no leaks (1 commit, 115 files). `gitleaks` was downloaded and checksum-verified
   with the same values used in the workflow.
 
-## Branch protection runbook (pending owner approval)
+## Branch protection and security settings (applied 2027-01-01)
 
-These settings are **not configured yet** because no commit, GitHub repository, remote,
-or push exists. Once the owner explicitly approves the GitHub-side steps:
+After explicit owner approval, the initial commit was pushed, CI ran, and these settings
+were applied via the GitHub API using the owner's existing Git credential helper (the
+token was never printed) and read back to verify:
 
-1. Create the initial commit on `main`, create the GitHub repository, add `origin`, and
-   push `main` (owner-approved commit/remote/push only).
-2. In repository **Settings → Actions → General**, set workflow permissions to read-only
-   by default (the workflow also declares `contents: read` itself).
-3. Confirm the first `CI` workflow run on `main` succeeds and that the `ci-gate` check
-   appears. Inspect job logs for any leaked values (none are expected).
-4. Protect `main` (Settings → Branches / Rulesets) with:
-   - Require a pull request before merging, with **at least 1 approval**.
-   - Dismiss stale pull request approvals when new commits are pushed.
-   - Require conversation resolution before merging.
-   - Require status checks to pass and require branches to be up to date; add
-     **`ci-gate`** as the required check (only the gate is needed; its upstream jobs are
-     aggregated).
-   - Block force pushes and branch deletion.
-   - Do not allow bypassing the above settings (including administrators) unless the
-     owner explicitly chooses otherwise.
-5. Enable GitHub-native secret scanning and push protection (public repository) where
-   available; keep Dependabot alerts/security updates under normal repository security
-   settings if enabled by the owner.
-6. Open a small documentation-only pull request to prove `ci-gate` is required and
-   green before merging; verify a failing check blocks merge.
+| Setting | Verified state |
+| --- | --- |
+| `main` required status check | `ci-gate`, `strict: true` (branch must be up to date) |
+| Required pull-request review | Pull request required; **0 required approving reviews** (owner-approved solo-maintainer adjustment because the single owner account cannot approve its own PR); stale approvals dismissed if reviews are used; code-owner review not required; last-push approval not required |
+| Conversation resolution | Required |
+| Administrator enforcement | Enabled (no bypass); force pushes and deletions blocked; linear history not required; branch not locked |
+| Workflow permissions | Default `read`; PR approval by Actions disabled (already set; re-verified) |
+| Actions permissions | `enabled: true`, `allowed_actions: all`, **`sha_pinning_required: true`** (enabled during F8) |
+| Native secret scanning | Enabled |
+| Native push protection | Enabled |
+| Non-provider secret patterns / validity checks | Disabled (not changed) |
+| Dependabot security updates | Disabled (not changed) |
 
-A standalone `gh` CLI is not installed on this host. GitHub-side setup can be done via
-the GitHub web UI or REST API once the owner approves and provides repository access.
+The repository is public; branch protection and secret scanning/push protection were
+already available. `main` still requires a pull request, strict `ci-gate`, conversation
+resolution, and admin enforcement with no bypass; direct pushes and force pushes are
+blocked. The owner initially approved 1 required approving review, then approved a
+solo-maintainer adjustment to **0 required approving reviews** on 2027-01-01 because the
+single owner account cannot approve its own PR. A second reviewer can be re-enabled at
+any time if a collaborator is added; the adjustment is recorded in the foundation plan.
 
-## Current F8 activation checklist
+Activation verification used the `push` run on `main`; the follow-up documentation pull
+request (PR #1) exercises the `pull_request` trigger.
+
+### Reproducible runbook (for future repositories or recovery)
+
+1. Create/approve the initial commit on `main`, create the GitHub repository (public),
+   add `origin`, and push `main`.
+2. Set repository workflow permissions to read-only by default (also enforced by
+   workflow-level `permissions: contents: read`).
+3. Require Actions to be pinned to full-length commit SHAs (`sha_pinning_required`).
+4. Protect `main` with PR review (at least 1 approval, dismiss stale approvals),
+   conversation resolution, required status check `ci-gate` (strict/up to date), blocked
+   force pushes/deletions, and admin enforcement without bypass.
+5. Enable GitHub-native secret scanning and push protection where available; review
+   Dependabot alerts/security updates separately.
+6. Verify with a pull request that `ci-gate` appears as required and green before merge,
+   and that a failing check blocks merge.
+
+A standalone `gh` CLI is not installed on this host; GitHub-side setup was done via the
+REST API using the existing credential helper. Use the GitHub web UI or an authenticated
+API client for future changes; never paste tokens into chat or logs.
+
+## F8 activation checklist
 
 | Item | Status |
 | --- | --- |
@@ -184,11 +214,11 @@ the GitHub web UI or REST API once the owner approves and provides repository ac
 | Check `pnpm audit --prod --audit-level=high` locally | ✅ Done (no known vulnerabilities) |
 | Check gitleaks 8.30.1 against repository content (clean copy, no `.env`) | ✅ Done (no leaks) |
 | Mirror workflow commands locally | ✅ F7 passed on the `.env` state (Node 26.15.1 / pnpm 12.31.0; unit, build, integration). F8 additionally ran a clean-copy simulation with no `.env`, `node_modules`, caches, or build outputs: frozen install, format:check, lint, typecheck (6 tasks), db:validate, 80 unit tests, and build with placeholder public env (4 tasks; 11-file client-bundle check) all passed. |
-| Create initial commit, GitHub repository/remote, push | ⏳ **Pending explicit owner approval** |
-| Run CI on GitHub (push + pull request) and confirm all jobs + `ci-gate` green | ⏳ Pending remote |
-| Configure `main` branch protection requiring `ci-gate` + review | ⏳ Pending remote |
-| Enable GitHub-native secret scanning / push protection | ⏳ Pending remote |
+| Create initial commit, GitHub repository/remote, push | ✅ Done 2027-01-01 — commit `17a8426` pushed to `origin/main` (`https://github.com/usmanahmad8/widgetforge`); working tree clean; `.env` ignored/untracked |
+| Run CI on GitHub and confirm all jobs + `ci-gate` green | ✅ Run `53055442487` (push to `main`) success — `install`, `static`, `unit`, `build`, `integration`, `security`, `ci-gate` all green. A follow-up docs pull request exercises the `pull_request` trigger. |
+| Configure `main` branch protection requiring PR + `ci-gate` | ✅ Applied and read back (PR required, strict `ci-gate`, 0 required approvals by owner-approved solo-maintainer adjustment, stale dismissal setting retained, conversation resolution, admins enforced, force-push/deletion blocked) |
+| Enable GitHub-native secret scanning / push protection | ✅ Already enabled and verified enabled |
+| Enforce Actions SHA pinning | ✅ `sha_pinning_required: true` (enabled F8) |
 
-F8 is not fully complete until the GitHub-backed workflow run and branch protection are
-in place and verified. No commit, remote, push, or GitHub setting was changed during
-workflow authoring.
+F8 is complete (2027-01-01). F9 — foundation exit review and Phase 0 handoff — has not
+started.
