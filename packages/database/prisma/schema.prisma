@@ -1,9 +1,9 @@
-// WidgetForge Prisma schema.
+// WidgetForge Prisma schema — Phase 0.2 baseline.
 //
-// F4 intentionally defines no domain models or migrations: the first domain schema and
-// baseline migration are the Phase 0 deliverable from the accepted publishing
-// architecture (design section 8.2). This file and prisma7.config.ts establish the
-// datasource/generator wiring and scripts only.
+// This baseline models the design §8.2 entities. Reviewed raw SQL in the baseline
+// migration adds checks, composite tenant FKs, partial indexes, and append-only /
+// immutability triggers that Prisma does not model natively. Future schema changes
+// follow expand/contract and never edit an already-applied migration.
 
 generator client {
   provider = "prisma-client"
@@ -12,4 +12,200 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+model User {
+  id        String   @id @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  memberships Membership[]
+
+  @@map("users")
+}
+
+model Workspace {
+  id        String   @id @db.Uuid
+  name      String   @db.VarChar(120)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  memberships     Membership[]
+  widgets         Widget[]
+  assets          Asset[]
+  auditLogs       AuditLog[]
+  outboxEvents    OutboxEvent[]
+  idempotencyKeys IdempotencyKey[]
+
+  @@map("workspaces")
+}
+
+model Membership {
+  workspaceId String   @map("workspace_id") @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  role        String   @db.VarChar(16)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([workspaceId, userId])
+  @@index([userId])
+  @@map("memberships")
+}
+
+model Widget {
+  id                     String    @id @db.Uuid
+  workspaceId            String    @map("workspace_id") @db.Uuid
+  name                   String    @db.VarChar(120)
+  typeId                 String    @map("type_id") @db.VarChar(64)
+  publicId               String    @unique @map("public_id") @db.VarChar(40)
+  deliveryId             String    @unique @map("delivery_id") @db.VarChar(40)
+  latestVersionNumber    Int       @default(0) @map("latest_version_number")
+  publishedVersionNumber Int?      @map("published_version_number")
+  allowedDomains         Json      @default("[]") @map("allowed_domains") @db.JsonB
+  createdBy              String    @map("created_by") @db.Uuid
+  createdAt              DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  deletedAt              DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  workspace      Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  draft          WidgetDraft?
+  versions       WidgetVersion[] @relation("WidgetVersions")
+  directVersions WidgetVersion[] @relation("WidgetVersionDirectWidget")
+  liveVersion    WidgetVersion?  @relation("WidgetLivePointer", fields: [id, publishedVersionNumber], references: [widgetId, versionNumber], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([workspaceId, id])
+  @@map("widgets")
+}
+
+model WidgetDraft {
+  widgetId          String   @id @map("widget_id") @db.Uuid
+  revision          Int      @default(0)
+  schemaVersion     Int      @map("schema_version")
+  config            Json     @db.JsonB
+  baseVersionNumber Int?     @map("base_version_number")
+  updatedBy         String?  @map("updated_by") @db.Uuid
+  updatedAt         DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  widget Widget @relation(fields: [widgetId], references: [id], onDelete: Cascade)
+
+  @@map("widget_drafts")
+}
+
+model WidgetVersion {
+  id              String   @id @db.Uuid
+  workspaceId     String   @map("workspace_id") @db.Uuid
+  widgetId        String   @map("widget_id") @db.Uuid
+  versionNumber   Int      @map("version_number")
+  typeId          String   @map("type_id") @db.VarChar(64)
+  typeVersion     String   @map("type_version") @db.VarChar(32)
+  schemaVersion   Int      @map("schema_version")
+  runtimeMode     String   @map("runtime_mode") @db.VarChar(24)
+  manifestVersion Int      @default(1) @map("manifest_version")
+  contentDigest   String   @map("content_digest") @db.Char(64)
+  manifestHash    String   @map("manifest_hash") @db.Char(64)
+  manifest        String   @db.Text
+  publishedBy     String   @map("published_by") @db.Uuid
+  publishedAt     DateTime @default(now()) @map("published_at") @db.Timestamptz(6)
+  note            String?  @db.VarChar(280)
+
+  widget         Widget               @relation("WidgetVersions", fields: [workspaceId, widgetId], references: [workspaceId, id], onDelete: Cascade)
+  directWidget   Widget               @relation("WidgetVersionDirectWidget", fields: [widgetId], references: [id], onDelete: Cascade)
+  liveForWidgets Widget[]             @relation("WidgetLivePointer")
+  assets         WidgetVersionAsset[]
+
+  @@unique([widgetId, versionNumber])
+  @@unique([workspaceId, id])
+  @@map("widget_versions")
+}
+
+model Asset {
+  id          String    @id @db.Uuid
+  workspaceId String    @map("workspace_id") @db.Uuid
+  sha256      String    @db.Char(64)
+  kind        String    @db.VarChar(16)
+  mime        String    @db.VarChar(127)
+  bytes       Int
+  storageKey  String    @map("storage_key") @db.Text
+  scanStatus  String    @default("pending") @map("scan_status") @db.VarChar(16)
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  deletedAt   DateTime? @map("deleted_at") @db.Timestamptz(6)
+
+  workspace   Workspace            @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+  versionPins WidgetVersionAsset[]
+
+  @@unique([workspaceId, sha256])
+  @@unique([workspaceId, id])
+  @@map("assets")
+}
+
+model WidgetVersionAsset {
+  workspaceId String @map("workspace_id") @db.Uuid
+  versionId   String @map("version_id") @db.Uuid
+  assetId     String @map("asset_id") @db.Uuid
+
+  version WidgetVersion @relation(fields: [workspaceId, versionId], references: [workspaceId, id], onDelete: Cascade)
+  asset   Asset         @relation(fields: [workspaceId, assetId], references: [workspaceId, id], onDelete: Restrict)
+
+  @@id([versionId, assetId])
+  @@map("widget_version_assets")
+}
+
+model AuditLog {
+  id           String   @id @db.Uuid
+  workspaceId  String   @map("workspace_id") @db.Uuid
+  actorType    String   @map("actor_type") @db.VarChar(16)
+  actorId      String   @map("actor_id") @db.Uuid
+  action       String   @db.VarChar(64)
+  resourceType String   @map("resource_type") @db.VarChar(64)
+  resourceId   String   @map("resource_id") @db.Uuid
+  metadata     Json     @default("{}") @db.JsonB
+  requestId    String   @map("request_id") @db.VarChar(80)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@index([workspaceId, createdAt(sort: Desc)])
+  @@index([resourceType, resourceId, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+model OutboxEvent {
+  id             String    @id @db.Uuid
+  workspaceId    String    @map("workspace_id") @db.Uuid
+  aggregateType  String    @map("aggregate_type") @db.VarChar(64)
+  aggregateId    String    @map("aggregate_id") @db.Uuid
+  eventType      String    @map("event_type") @db.VarChar(64)
+  payload        Json      @db.JsonB
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  nextAttemptAt  DateTime  @default(now()) @map("next_attempt_at") @db.Timestamptz(6)
+  processedAt    DateTime? @map("processed_at") @db.Timestamptz(6)
+  deadLetteredAt DateTime? @map("dead_lettered_at") @db.Timestamptz(6)
+  attempts       Int       @default(0)
+  lastError      String?   @map("last_error") @db.Text
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@map("outbox_events")
+}
+
+model IdempotencyKey {
+  workspaceId        String    @map("workspace_id") @db.Uuid
+  principalId        String    @map("principal_id") @db.Uuid
+  key                String    @db.VarChar(128)
+  endpoint           String    @db.VarChar(255)
+  resolvedPath       String    @map("resolved_path") @db.Text
+  requestFingerprint String    @map("request_fingerprint") @db.Char(64)
+  statusCode         Int?      @map("status_code")
+  responseBody       Json?     @map("response_body") @db.JsonB
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  completedAt        DateTime? @map("completed_at") @db.Timestamptz(6)
+  expiresAt          DateTime? @map("expires_at") @db.Timestamptz(6)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Restrict)
+
+  @@id([workspaceId, principalId, key])
+  @@index([expiresAt])
+  @@map("idempotency_keys")
 }
