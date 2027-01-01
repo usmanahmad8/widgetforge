@@ -253,8 +253,14 @@ jobs:
       - name: Install dependencies (frozen lockfile)
         run: pnpm install --frozen-lockfile
 
-      # Foundation has no committed migrations yet. Phase 0 enables `prisma migrate deploy`
-      # and the fresh-database/drift gate together with the baseline migration.
+      # Phase 0.2 baseline migration gate: apply committed migrations to the fresh
+      # CI `widgetforge_test` database, verify zero schema/migration drift, then run tests.
+      - name: Apply database migrations (fresh CI database)
+        run: pnpm --filter @widgetforge/database db:migrate:deploy
+
+      - name: Check schema and migration drift
+        run: pnpm --filter @widgetforge/database db:drift:check
+
       - name: Run PostgreSQL and Redis integration tests
         run: pnpm test:integration
 

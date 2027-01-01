@@ -5,7 +5,7 @@ import { nonEmptyStringSchema, positiveIntegerSchema } from './common.js';
 /** Positive stored version number, or null for "never published / unpublished". */
 export const liveVersionSchema = z.union([positiveIntegerSchema, z.null()]);
 
-export const MAX_NOTE_LENGTH = 500;
+export const MAX_NOTE_LENGTH = 280;
 export const MAX_REASON_LENGTH = 500;
 
 export const publishWidgetRequestSchema = z.strictObject({

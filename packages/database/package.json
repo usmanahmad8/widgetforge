@@ -19,7 +19,7 @@
     "build": "node scripts/with-generated-client.mjs tsc -p tsconfig.build.json",
     "typecheck": "node scripts/with-generated-client.mjs tsc -p tsconfig.json --noEmit",
     "test": "node scripts/with-generated-client.mjs vitest run --config vitest.config.ts",
-    "test:integration": "node scripts/with-generated-client.mjs vitest run --config vitest.integration.config.ts",
+    "test:integration": "prisma migrate deploy && node scripts/with-generated-client.mjs vitest run --config vitest.integration.config.ts",
     "lint": "eslint src test scripts vitest.config.ts vitest.integration.config.ts prisma7.config.ts",
     "db:validate": "prisma validate",
     "db:generate": "node scripts/with-generated-client.mjs",
@@ -27,6 +27,7 @@
     "prisma:generate": "node scripts/with-generated-client.mjs",
     "db:migrate:dev": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
+    "db:drift:check": "prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code",
     "db:studio": "prisma studio"
   },
   "dependencies": {
@@ -35,7 +36,9 @@
   },
   "devDependencies": {
     "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
     "dotenv": "18.0.10",
+    "pg": "8.23.1",
     "prisma": "7.10.1",
     "typescript": "6.0.3",
     "vitest": "5.1.2"

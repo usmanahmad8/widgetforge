@@ -188,7 +188,7 @@ describe('publish and rollback DTOs', () => {
     { draftRevision: 1.5 },
     { draftRevision: 1, expectedLiveVersion: 0 },
     { draftRevision: 1, expectedLiveVersion: '3' },
-    { draftRevision: 1, note: 'x'.repeat(501) },
+    { draftRevision: 1, note: 'x'.repeat(281) },
     { draftRevision: 1, extra: true },
   ])('rejects invalid publish body %j', (body) => {
     expect(publishWidgetRequestSchema.safeParse(body).success).toBe(false);

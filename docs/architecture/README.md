@@ -37,7 +37,8 @@ for the gate and owner of each.
 | Plan | Status | Date | Summary |
 |---|---|---|---|
 | [Repository Foundation Implementation Plan](./plans/repository-foundation-plan.md) | **F0–F9 COMPLETE — foundation closed** | 2027-01-01 | Root pnpm + Turborepo workspace, lockfile, `packages/validation` (39 tests), local `infrastructure/docker/compose.yaml` (pinned PostgreSQL 18.6-alpine + Redis 8.10-alpine, running healthy), `packages/database` (Prisma 7.10.1, model-less schema confirmed, lazy client factory + `SELECT 1` probe; 9 unit tests + 1 live PostgreSQL integration test), `apps/api` (NestJS 12.8.0 ESM shell with `/healthz` + real-dependency `/readyz`, CORS/Helmet/timeouts/validation/log-level-aware redacting logger/graceful shutdown; 21 unit tests + 9 Supertest integration tests), and `apps/web` (Next.js 16.5.3 App Router, React 19.3.1, Tailwind CSS 4.3.5, shadcn/ui radix-nova Button, minimal real shell page with API health link, env boundary, baseline security headers/CSP, client-bundle leak check; 11 unit tests). F1–F7 checks pass in WSL Ubuntu 26.04.1 with exact Linux Node 26.15.1 / pnpm 12.31.0 / Turbo 2.11.19; web production build succeeds with placeholder public env, and F7 local verification passed on 2027-01-01 with a gitignored `.env` copied from `.env.example` and healthy Compose services (80 unit + 10 integration tests, forced-fresh build, live API/web smoke). F8 added `.github/workflows/ci.yml` and `docs/deployment/ci.md` (all §7 stages, pinned action SHAs, pinned services, audit/gitleaks, `ci-gate`; validated with actionlint 1.7.12, audit, gitleaks, and clean-copy command simulation), then after explicit owner approval: initial commit `17a8426`, public GitHub remote `https://github.com/usmanahmad8/widgetforge.git`, push to `main`, green GitHub Actions run `53055442487` (all seven jobs including `ci-gate`), and `main` branch protection/security settings applied (PR required, strict `ci-gate`, 0 required approvals as an owner-approved solo-maintainer adjustment, stale-approval dismissal, conversation resolution, admins enforced, no force-push/deletion, Actions SHA pinning required, default workflow read, native secret scanning/push protection enabled). F9 exit review passed on a fresh GitHub clone at `f610d26` (frozen install, format, lint, typecheck, 80 unit tests, db:validate, placeholder-env build, 10 live integration tests, audit, gitleaks, clean worktree); all ten §10 criteria checked and Phase 0.1 handoff recorded in [Foundation Exit Review and Phase 0 Handoff](./reviews/foundation-exit-review.md). Native Windows `turbo.exe` remains blocked by Smart App Control and is not used. |
-| [Phase 0.1 — Wait-Free Contract Artifacts](./contracts/phase-0.1-contracts.md) | **COMPLETE (2027-01-01); Phase 0.2 database baseline next** | 2027-01-01 | `@widgetforge/shared-types` (121 tests) + `@widgetforge/widget-core` (12 tests): pointer/manifest/preview JSON Schemas + Zod validators, identifiers/manifest URLs, RFC 8785 JCS/SHA-256 golden vectors + field-change matrix, publish/rollback DTOs/headers, error catalog/envelope, idempotency fingerprint vectors/spec, preview capability contract, and `faq` registry fixture v1 (schema/defaults/limits/messages/migration template/build manifest + real fixture SRI/sample config + manifest). No database migration or domain route yet. |
+| [Phase 0.1 — Wait-Free Contract Artifacts](./contracts/phase-0.1-contracts.md) | **COMPLETE (2027-01-01)** | 2027-01-01 | `@widgetforge/shared-types` (121 tests) + `@widgetforge/widget-core` (12 tests): pointer/manifest/preview JSON Schemas + Zod validators, identifiers/manifest URLs, RFC 8785 JCS/SHA-256 golden vectors + field-change matrix, publish/rollback DTOs/headers, error catalog/envelope, idempotency fingerprint vectors/spec, preview capability contract, and `faq` registry fixture v1 (schema/defaults/limits/messages/migration template/build manifest + real fixture SRI/sample config + manifest). No database migration or domain route yet. |
+| [Phase 0.2 — Database Baseline](./contracts/phase-0.2-database-baseline.md) | **COMPLETE (2027-01-02); Phase 0.3 persistence primitives next** | 2027-01-02 | `packages/database`: 11 Prisma models + reviewed baseline migration (`20270101000000_baseline`) with raw-SQL checks, composite/direct tenant FKs, partial listing/claim indexes, version immutability and audit append-only triggers. Fresh PostgreSQL 18.6 test DB: migrate deploy, zero drift, 10 baseline constraint/trigger/plan/lock integration tests + probe (11 total). CI integration job applies migrations + drift check before tests. No API/worker/domain route added. |
 
 ### Foundation kickoff decisions approved 2026-12-31 (F0)
 
@@ -284,7 +285,7 @@ migration requirements, known non-blocking caveats, and the Phase 0 handoff in
 acceptance-review §10 order. O-1/O-2/O-3 and H-08 remain open; ADR-0004 iframe runtime
 remains disabled; no production deployment or domain migration exists.
 
-Phase 0.1 execution status — **COMPLETE (2027-01-01; Phase 0.2 next):** implemented and
+Phase 0.1 execution status — **COMPLETE (2027-01-01):** implemented and
 verified the wait-free contract artifacts in two new packages:
 `@widgetforge/shared-types` (**5 test files / 121 tests**) — JSON Schema Draft 2020-12 +
 Zod validators for live pointer v1, stored manifest v1, preview manifest envelope and
@@ -307,8 +308,35 @@ SRI), placeholder bundle whose real SHA-384 SRI is verified in fixtures, and val
 config + manifest (production and derived preview). Build/typecheck/lint/tests pass for
 both packages; **133 new unit/contract tests** (total workspace unit tests 213). No
 database migration, domain route, renderer, or production config added. Details:
-[Phase 0.1 Contract Artifacts](./contracts/phase-0.1-contracts.md). **Next: Phase 0.2 —
-baseline Prisma migration + constraint tests.**
+[Phase 0.1 Contract Artifacts](./contracts/phase-0.1-contracts.md). Phase 0.2
+subsequently completed the database baseline.
+
+Phase 0.2 execution status — **COMPLETE (2027-01-02); Phase 0.3 next:** replaced the
+model-less foundation schema in `packages/database/prisma/schema.prisma` with the Phase
+0.2 baseline models (`User`, `Workspace`, `Membership`, `Widget`, `WidgetDraft`,
+`WidgetVersion`, `Asset`, `WidgetVersionAsset`, `AuditLog`, `OutboxEvent`,
+`IdempotencyKey`) mapped to snake_case tables. Added
+`prisma/migrations/20270101000000_baseline/migration.sql` + `migration_lock.toml`
+(provider `postgresql`): Prisma-generated DDL plus reviewed raw SQL for membership role,
+widget/draft/version/asset/audit/outbox/idempotency checks, 262144-byte draft config and
+327680-byte manifest caps, workspace-scoped composite FKs, direct widget FK, partial
+active-listing and outbox-claim indexes, `prevent_widget_version_update` BEFORE UPDATE
+trigger, and `prevent_audit_log_mutation` append-only trigger (UPDATE/DELETE denied).
+`db:drift:check` added; `test:integration` now runs `prisma migrate deploy` before tests;
+CI integration job runs `db:migrate:deploy` + `db:drift:check` on the fresh `widgetforge_test`
+service database before `pnpm test:integration`. Added dev-only `pg`/`@types/pg` 8.23.1
+for direct-SQL tests. Verified on a newly created local PostgreSQL 18.6 database
+`widgetforge_phase0_test` (no destructive reset/drop): migration applied from fresh,
+`prisma migrate status` up to date, `db:drift:check` exit 0 (`No difference detected`),
+`prisma validate`/generate pass, **2 integration files / 11 tests pass** (10 baseline
+tests: migration/table/trigger/index presence, valid graph, live-pointer composite FK +
+check + version delete restriction/cascade, version UPDATE trigger denial, version
+checks/uniqueness, cross-workspace pin rejection + asset restrict/cascade, widget/
+membership/draft/asset invariants, audit append-only + outbox/idempotency invariants,
+partial-index query plans, widget row-lock serialization; plus 1 connectivity probe).
+Db-level `FOR UPDATE NOWAIT` contention/release verified; full purge/restore worker race
+test plan recorded for Phase 0.3. No API routes, workers, or production actions added.
+Details: [Phase 0.2 Database Baseline](./contracts/phase-0.2-database-baseline.md).
 
 ## Architecture decision records
 

@@ -1,6 +1,9 @@
 # Phase 0.1 — Wait-Free Contract Artifacts
 
 - Status: **COMPLETE (2027-01-01, local implementation verified in WSL)**
+- Post-handoff update (2027-01-02): Phase 0.2 (database baseline) completed; see
+  [`phase-0.2-database-baseline.md`](./phase-0.2-database-baseline.md). Phase 0.3
+  (persistence primitives) is next.
 - Requirement source:
   [`widget-publishing-acceptance-review.md`](../reviews/widget-publishing-acceptance-review.md)
   §9.1 and §10 step 2 (Phase 0.1); approved architecture ADR-0001…0004 and design §6.5,
@@ -10,7 +13,8 @@
   [`packages/widget-core`](../../../packages/widget-core/README.md)
 - Scope: contract artifacts and unit/contract tests only. **No database migration,
   persistence service, domain API route, UI, renderer, or production configuration was
-  added.** Phase 0.2 (baseline Prisma migration + constraint tests) is next.
+  added.** Phase 0.2 (baseline Prisma migration + constraint tests) followed on
+  2027-01-02 (see the post-handoff note above).
 
 ## 1. Acceptance-review §9.1 coverage
 
@@ -55,7 +59,9 @@
   liveVersion, version }` with invariants (changed=true allocates version and moves live
   pointer to it; changed=false has `version: null` and an existing live version);
   rollback response `{ changed, liveVersion }`. Additive response fields within `/v1` are
-  allowed later. `note`/`reason` are trimmed and capped at 500 characters.
+  allowed later. `note` is trimmed and capped at 280 characters (matches
+  `widget_versions.note` in the Phase 0.2 baseline); `reason` is trimmed and capped at
+  500 characters.
 - **Error catalog:** `API_ERROR_CODES` includes the acceptance-review codes plus the
   standard auth/request/internal codes; `LOADER_ERROR_CODES` covers the public loader
   contract (`POINTER_*`, `DOMAIN_NOT_ALLOWED`, `MANIFEST_*`, `UNSUPPORTED_MANIFEST_VERSION`,

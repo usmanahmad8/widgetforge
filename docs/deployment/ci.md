@@ -72,7 +72,7 @@ action inputs were checked against each action's `action.yml` at the pinned comm
 | `static` | `install` | Install, then `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm db:validate` |
 | `unit` | `install` | Install, then `pnpm test` (Vitest unit tests; no database/Redis) |
 | `build` | `install` | Install, then `pnpm build` with **only** placeholder public env (`NEXT_PUBLIC_API_BASE_URL=http://localhost:3001`, `API_BASE_URL=http://localhost:3001`). No database/Redis access; the web build's post-build client-bundle env check runs inside `pnpm build`. |
-| `integration` | `install` | Install, then `pnpm test:integration` against fresh pinned PostgreSQL 18.6 + Redis 8.10 service containers |
+| `integration` | `install` | Install, then Phase 0.2 migration gate (`pnpm --filter @widgetforge/database db:migrate:deploy` + `db:drift:check` on the fresh CI database), then `pnpm test:integration` against fresh pinned PostgreSQL 18.6 + Redis 8.10 service containers |
 | `security` | `install` | Full-history checkout, install, frozen-lockfile check, production dependency audit, checksum-verified gitleaks install, full-history secret scan |
 | `ci-gate` | `install`, `static`, `unit`, `build`, `integration`, `security` | `if: always()`; prints each needed job result and fails unless every result is `success` |
 
@@ -106,13 +106,23 @@ Job env (literal placeholders, not secrets; dedicated test database and Redis DB
 - `REDIS_URL=redis://127.0.0.1:6379/1`
 - `TEST_REDIS_URL` — same value
 
-The foundation has **no committed migrations**, so the integration job does not run
-`prisma migrate deploy` yet. With the Phase 0 baseline migration, enable the migration
-gate in this job (apply committed migrations to the fresh database and check
-fresh-database/drift success) before the integration tests. The integration command is
-`pnpm test:integration` (database probe 1 test + API Supertest 9 tests locally). No
-destructive commands (`down -v`, `migrate reset`, etc.) are used; service containers are
-ephemeral per run.
+Phase 0.2 enabled the migration gate in this job. After install, CI runs:
+
+1. `pnpm --filter @widgetforge/database db:migrate:deploy` — applies the committed
+   baseline migration (`20270101000000_baseline`) to the fresh, empty
+   `widgetforge_test` service database.
+2. `pnpm --filter @widgetforge/database db:drift:check` — runs `prisma migrate diff
+   --from-config-datasource --to-schema prisma/schema.prisma --exit-code`; exit 0
+   means the migrated database matches the Prisma schema (no drift).
+3. `pnpm test:integration` — pinning the same migration deploy inside the database
+   package's `test:integration` script is idempotent (no pending migrations), then the
+   database baseline constraint/trigger/plan/lock tests (10) + connectivity probe (1)
+   and the API Supertest tests (9) run locally.
+
+No destructive commands (`down -v`, `migrate reset`, etc.) are used; service containers
+are ephemeral per run. Refer to
+[`docs/architecture/contracts/phase-0.2-database-baseline.md`](../architecture/contracts/phase-0.2-database-baseline.md)
+for the migration contents and test evidence.
 
 ## Security job policy
 
