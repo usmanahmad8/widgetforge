@@ -1,6 +1,6 @@
 # Repository Foundation Implementation Plan
 
-- Status: **Foundation in progress — F0–F6 COMPLETE (2026-12-31); F7 and F8 COMPLETE (2027-01-01); F9 not started.** F0: kickoff decisions recorded, prerequisites verified, and local Git initialized on `main` after explicit owner confirmation (no remote or commits at F0; see F8 for activation). F1: root workspace files, lockfile, and root devDependencies created/installed; all F1 checks pass inside **WSL 2 Ubuntu 26.04.1** with Linux Node.js **26.15.1** and pnpm **12.31.0** (Turbo 2.11.19, Linux binary; native Windows `turbo.exe` remains blocked by Smart App Control and is not used). F2: `packages/validation` (`@widgetforge/validation`) implements typed Zod environment schemas/loaders for API, web server, web public, test, and Compose variables with redacted fail-fast errors; 39 tests pass and package build/typecheck/lint plus root checks pass in WSL. F3: `infrastructure/docker/compose.yaml` + README define pinned local PostgreSQL 18.6 and Redis 8.10 (loopback-only, named volumes, healthchecks, env-driven credentials); both services verified healthy and running. F4: `packages/database` (`@widgetforge/database`) pins Prisma 7.10.1 client/CLI/adapter, confirms the schema is valid and client generation works **without models** (no placeholder tables), exposes a lazy `createDatabaseClient`/`closeDatabaseClient` factory and `checkDatabaseConnection` `SELECT 1` probe; 9 unit tests and 1 live PostgreSQL integration test pass. F5: `apps/api` (`@widgetforge/api`, NestJS 12.8.0, ESM) provides typed config injection, `/healthz` liveness, `/readyz` readiness against real PostgreSQL + Redis, global validation pipe, Helmet/security headers, explicit CORS allowlist, body-size limits, request timeouts, log-level-aware structured redacting logger, and graceful shutdown; 21 unit tests and 9 Supertest integration tests pass (live ready 200 and unreachable-dependency 503). F6: `apps/web` (`@widgetforge/web`, Next.js 16.5.3 App Router, React 19.3.1, Tailwind CSS 4.3.5, shadcn/ui Button baseline, strict TypeScript) provides a minimal real shell page, validated public/server env separation, baseline security headers/CSP helper, and a client-bundle env-leak check wired into the build; 11 unit tests pass, the production build succeeds with placeholder public env, and the built page renders with the API health link and production security headers. F7: local verification passed on 2027-01-01 with a gitignored root `.env` copied from `.env.example` and healthy Docker PostgreSQL/Redis: frozen install, format, lint, forced-fresh typecheck/test/build (80 unit tests; web build read root `.env`), `db:validate`, 10 integration tests using env sourced from local `.env`, and live API/web smoke (web `/` 200, health link 200, API `/healthz` and `/readyz` 200) all pass; no source changes were needed. F8 COMPLETE: `.github/workflows/ci.yml` and `docs/deployment/ci.md` implement the full §7 pipeline (install, static, unit, build, integration with pinned PostgreSQL/Redis services, security with frozen-lockfile check + `pnpm audit --prod --audit-level=high` + checksum-verified gitleaks 8.30.1 full-history scan, and `ci-gate`), with least-privilege `contents: read`, pinned action commit SHAs, no secrets, and no deploy steps; validated locally with actionlint 1.7.12, gitleaks, audit, and clean-copy commands, then activated on GitHub after explicit owner approval: initial commit `17a842660d051e3a037ef0772856dc78c804e8e5` pushed to public `https://github.com/usmanahmad8/widgetforge` (`main`), GitHub Actions run `53055442487` (push, 2026-12-31T23:27:57Z–23:29:29Z) passed all seven jobs (`install`, `static`, `unit`, `build`, `integration`, `security`, `ci-gate`), and `main` branch protection now requires a PR + strict `ci-gate` (0 required approvals by owner-approved solo-maintainer adjustment) with admins enforced, stale-approval dismissal, conversation resolution, and blocked force-push/deletion; actions SHA pinning required, default workflow permissions read, and native secret scanning/push protection enabled. No domain models/migrations, publishing features, or production deployment code has been created.
+- Status: **Foundation COMPLETE — F0–F6 COMPLETE (2026-12-31); F7, F8, and F9 COMPLETE (2027-01-01). Handoff to Phase 0.1 is ready; Phase 0 has not started.** F0: kickoff decisions recorded, prerequisites verified, and local Git initialized on `main` after explicit owner confirmation (no remote or commits at F0; see F8 for activation). F1: root workspace files, lockfile, and root devDependencies created/installed; all F1 checks pass inside **WSL 2 Ubuntu 26.04.1** with Linux Node.js **26.15.1** and pnpm **12.31.0** (Turbo 2.11.19, Linux binary; native Windows `turbo.exe` remains blocked by Smart App Control and is not used). F2: `packages/validation` (`@widgetforge/validation`) implements typed Zod environment schemas/loaders for API, web server, web public, test, and Compose variables with redacted fail-fast errors; 39 tests pass and package build/typecheck/lint plus root checks pass in WSL. F3: `infrastructure/docker/compose.yaml` + README define pinned local PostgreSQL 18.6 and Redis 8.10 (loopback-only, named volumes, healthchecks, env-driven credentials); both services verified healthy and running. F4: `packages/database` (`@widgetforge/database`) pins Prisma 7.10.1 client/CLI/adapter, confirms the schema is valid and client generation works **without models** (no placeholder tables), exposes a lazy `createDatabaseClient`/`closeDatabaseClient` factory and `checkDatabaseConnection` `SELECT 1` probe; 9 unit tests and 1 live PostgreSQL integration test pass. F5: `apps/api` (`@widgetforge/api`, NestJS 12.8.0, ESM) provides typed config injection, `/healthz` liveness, `/readyz` readiness against real PostgreSQL + Redis, global validation pipe, Helmet/security headers, explicit CORS allowlist, body-size limits, request timeouts, log-level-aware structured redacting logger, and graceful shutdown; 21 unit tests and 9 Supertest integration tests pass (live ready 200 and unreachable-dependency 503). F6: `apps/web` (`@widgetforge/web`, Next.js 16.5.3 App Router, React 19.3.1, Tailwind CSS 4.3.5, shadcn/ui Button baseline, strict TypeScript) provides a minimal real shell page, validated public/server env separation, baseline security headers/CSP helper, and a client-bundle env-leak check wired into the build; 11 unit tests pass, the production build succeeds with placeholder public env, and the built page renders with the API health link and production security headers. F7: local verification passed on 2027-01-01 with a gitignored root `.env` copied from `.env.example` and healthy Docker PostgreSQL/Redis: frozen install, format, lint, forced-fresh typecheck/test/build (80 unit tests; web build read root `.env`), `db:validate`, 10 integration tests using env sourced from local `.env`, and live API/web smoke (web `/` 200, health link 200, API `/healthz` and `/readyz` 200) all pass; no source changes were needed. F8 COMPLETE: `.github/workflows/ci.yml` and `docs/deployment/ci.md` implement the full §7 pipeline (install, static, unit, build, integration with pinned PostgreSQL/Redis services, security with frozen-lockfile check + `pnpm audit --prod --audit-level=high` + checksum-verified gitleaks 8.30.1 full-history scan, and `ci-gate`), with least-privilege `contents: read`, pinned action commit SHAs, no secrets, and no deploy steps; validated locally with actionlint 1.7.12, gitleaks, audit, and clean-copy commands, then activated on GitHub after explicit owner approval: initial commit `17a842660d051e3a037ef0772856dc78c804e8e5` pushed to public `https://github.com/usmanahmad8/widgetforge` (`main`), GitHub Actions run `53055442487` (push, 2026-12-31T23:27:57Z–23:29:29Z) passed all seven jobs (`install`, `static`, `unit`, `build`, `integration`, `security`, `ci-gate`), and `main` branch protection now requires a PR + strict `ci-gate` (0 required approvals by owner-approved solo-maintainer adjustment) with admins enforced, stale-approval dismissal, conversation resolution, and blocked force-push/deletion; actions SHA pinning required, default workflow permissions read, and native secret scanning/push protection enabled. F9: exit review passed on a fresh GitHub clone at `f610d26` (frozen install, format, lint, typecheck, 80 unit tests, db:validate, build with placeholder public env, 10 live integration tests, audit, gitleaks, clean worktree); all ten exit criteria are checked in §10 and evidence plus the Phase 0.1–0.4 handoff (next: wait-free contract artifacts) are recorded in `docs/architecture/reviews/foundation-exit-review.md`. No domain models/migrations, publishing features, or production deployment code has been created.
 - Scope: Repository and engineering foundation that Phase 0 builds on
 - Inputs: [`AGENTS.md`](../../../AGENTS.md), the [owner-approved Widget Publishing Architecture](../widget-publishing-design.md), and its [acceptance review, conditions, and human approval record](../reviews/widget-publishing-acceptance-review.md#human-architecture-approval-record)
 - Approved architecture reference: ADR-0001…0004, **owner-approved with conditions C-01 through C-12 on 2026-12-31**
@@ -270,8 +270,34 @@ approval disabled; native secret scanning and push protection already enabled;
 Dependabot security updates, non-provider secret patterns, and validity checks remain
 disabled (not changed). Activation verification used the push run on `main`; the
 docs follow-up PR #1 exercises the `pull_request` trigger. The protection runbook and
-current settings are recorded in `docs/deployment/ci.md`. **F8 is complete; F9 has not
-started.**
+current settings are recorded in `docs/deployment/ci.md`.
+
+**F9 status — COMPLETE (2027-01-01):** foundation exit review and Phase 0 handoff are
+recorded in
+[`docs/architecture/reviews/foundation-exit-review.md`](../reviews/foundation-exit-review.md).
+All ten §10 exit criteria were observed and checked (see §10 below); the approved F0
+kickoff decisions and remaining pinned versions/providers are verified in that document.
+A **fresh clone** of the public GitHub repository at reviewed baseline
+`f610d26659f820d69001bc84167ae4e4a8a47d70` (115 tracked files, no `.env`, no tracked
+secret env files) was verified in WSL Ubuntu 26.04.1 with Node 26.15.1 / pnpm 12.31.0 /
+Turbo 2.11.19: gitleaks 8.30.1 directory scan found no leaks; `pnpm install
+--frozen-lockfile` passed; `format:check` and `lint` passed; `typecheck` 6 tasks
+successful; `test` 6 tasks / **80 unit tests** passed (validation 39, database 9, API
+21, web 11); `db:validate` valid; `build` 4 tasks successful with only placeholder public
+env and the 11-file client-bundle check passing; `test:integration` 4 tasks / **10 tests**
+passed against real local PostgreSQL + Redis; `pnpm audit --prod --audit-level=high`
+found no known vulnerabilities; working tree remained clean. Post-merge `main` CI run
+`53058069464` on `f610d26` passed all seven jobs; `pull_request` runs `53056033785` and
+`53057368783` passed; branch protection (PR + strict `ci-gate`, 0 approvals
+solo-maintainer adjustment, conversation resolution, admins enforced, no
+force-push/deletion), Actions SHA pinning, workflow read permissions, and native secret
+scanning/push protection were read back and match `docs/deployment/ci.md`. The F9
+documentation itself is merged via a follow-up docs PR under the same CI-gated
+protection. Phase 0 has **not** started: the handoff's next step is **Phase 0.1 —
+wait-free contract artifacts** in the acceptance review §10 order; O-1/O-2/O-3 and H-08
+remain open and must not be invented; ADR-0004 iframe runtime stays disabled; no
+production deployment/migration is authorized. **Foundation (F0–F9) is complete; Phase 0
+is next.**
 
 ---
 
@@ -384,7 +410,9 @@ before later steps):
   explicit owner approval: initial commit `17a8426` on `main`, public GitHub remote
   `https://github.com/usmanahmad8/widgetforge.git`, push `origin/main`, green GitHub
   Actions run `53055442487` (all seven jobs), and `main` branch protection/security
-  settings applied.
+  settings applied. F9 added `docs/architecture/reviews/foundation-exit-review.md`
+  (fresh GitHub clone at `f610d26` re-verified; all exit criteria checked; Phase 0
+  handoff recorded).
   `node_modules/`, package `dist/`, `.next/`, generated `next-env.d.ts`, and
   `*.tsbuildinfo` are gitignored. F7 created the local gitignored root `.env` as a copy
   of `.env.example` (placeholders only) for the local verification pass; it is not
@@ -401,9 +429,12 @@ before later steps):
   <117652461+usmanahmad8@users.noreply.github.com>`), remote `origin` =
   `https://github.com/usmanahmad8/widgetforge.git` (public), `main` pushed and tracking
   `origin/main`; working tree clean; `.env` remains gitignored/untracked. GitHub
-  Actions run `53055442487` passed all jobs; `main` branch protection and Actions
-  security settings applied (details in the F8 status block and
-  `docs/deployment/ci.md`). `git` 2.53.0.windows.2 is installed.
+  Actions runs `53055442487` (initial push), `53056033785`/`53057368783` (docs PR #1),
+  and `53058069464` (post-merge `main` at `f610d26`) passed all jobs; `main` branch
+  protection and Actions security settings applied (details in the F8 status block and
+  `docs/deployment/ci.md`). F9 exit review verified a fresh clone at `f610d26` and its
+  documentation is merged through a follow-up docs PR under the same protection.
+  `git` 2.53.0.windows.2 is installed.
 - **Tool verification (2026-12-31):**
   - `node` **v26.15.1** at `C:\Program Files\nodejs\node.exe` — matches approved pin.
   - `npm` **11.14.0** at `C:\Program Files\nodejs\npm.ps1`.
@@ -524,10 +555,24 @@ before later steps):
     commit `17a8426` pushed to public `https://github.com/usmanahmad8/widgetforge` on
     `main`; GitHub Actions run `53055442487` passed all seven jobs (`install`, `static`,
     `unit`, `build`, `integration`, `security`, `ci-gate`); `main` branch protection
-    applied/verified (strict `ci-gate`, 1 approval, stale-approval dismissal,
+    applied/verified (PR required, strict `ci-gate`, 0 required approvals by
+    owner-approved solo-maintainer adjustment, stale-approval dismissal retained,
     conversation resolution, admins enforced, force-push/deletion blocked); Actions
     SHA-pinning required; default workflow permissions read; native secret scanning and
-    push protection enabled. Details in `docs/deployment/ci.md`.
+    push protection enabled. Follow-up docs PR #1 passed `pull_request` runs
+    `53056033785`/`53057368783`, was merged as `f610d26`, and post-merge `main` run
+    `53058069464` passed all seven jobs. Details in `docs/deployment/ci.md`.
+  - **F9 exit review verified on fresh GitHub clone (2027-01-01):** cloned public
+    `main` at `f610d26` (115 tracked files, no `.env`, no tracked secret env files);
+    gitleaks 8.30.1 directory scan no leaks; `pnpm install --frozen-lockfile` pass;
+    `format:check` pass; `lint` pass; `typecheck` 6 tasks; `test` 6 tasks / 80 unit tests
+    (validation 39, database 9, API 21, web 11); `db:validate` valid; `build` 4 tasks
+    with placeholder public env only and 11-file client-bundle check; `test:integration`
+    4 tasks / 10 tests against real local PostgreSQL + Redis; `pnpm audit --prod
+    --audit-level=high` no known vulnerabilities; clean worktree afterward; 5 manifests
+    AGPL-3.0-only and LICENSE present. Exit review + Phase 0 handoff recorded in
+    `docs/architecture/reviews/foundation-exit-review.md`; all §10 checkboxes checked.
+    No production changes; Phase 0 not started.
 - F0 created no workspace files or package installs. F1 created the root files listed
   above, generated `pnpm-lock.yaml`, and installed root devDependencies in WSL (shared
   workspace `node_modules/`). F2 added `packages/validation` and its lockfile entry. F3
@@ -543,11 +588,16 @@ before later steps):
   runbook, then (after explicit owner approval) created initial commit `17a8426`, added
   the public GitHub remote, pushed `main`, verified green GitHub Actions run
   `53055442487`, and applied/verified `main` branch protection, Actions SHA pinning, and
-  security settings. No production pulls/deployments or destructive commands were
-  performed.
+  security settings; owners approved the solo-maintainer 0-approval adjustment, PR #1
+  passed `pull_request` runs and merged as `f610d26`, and post-merge `main` run
+  `53058069464` passed. F9 verified a fresh GitHub clone at `f610d26`, checked all ten
+  exit criteria, and recorded the foundation exit review and Phase 0 handoff in
+  `docs/architecture/reviews/foundation-exit-review.md`; no production pulls/deployments,
+  Phase 0 code, or destructive commands were performed.
 
-Environment prerequisites are not architecture decisions. **F0–F8 are complete
-(2027-01-01; F0–F6 on 2026-12-31); F9 has not started.**
+Environment prerequisites are not architecture decisions. **F0–F9 are complete
+(2027-01-01; F0–F6 on 2026-12-31). The foundation is closed and handed off to Phase 0.1;
+no Phase 0 work has started.**
 
 ---
 
@@ -1179,41 +1229,68 @@ prerequisites. No step includes deployment.
      (run `53055442487`); follow-up docs PR #1 (branch `docs/f8-activation`) exercised
      the `pull_request` trigger with run `53056033785` (all seven jobs success) and was
      merged under the solo-maintainer protection. F8 is complete; F9 is next.
-10. **F9 — Foundation exit review and handoff.** Verify the exit criteria in §10, confirm
-    the approved kickoff decisions were applied (GitHub, GitHub Actions, Node.js
-    26.15.1, pnpm 12.31.0, Prettier, ESLint with TypeScript support, TypeScript strict,
-    pnpm workspaces + Turborepo) and record remaining pinned versions and the Prisma
-    path; hand off to Phase 0 contract/migration steps in the acceptance review §9–§10.
-    No production changes.
+10. **F9 — Foundation exit review and handoff (COMPLETE 2027-01-01; no production
+    changes).**
+    - Added `docs/architecture/reviews/foundation-exit-review.md`: PASS result, all ten
+      §10 exit criteria checked with evidence, approved F0 kickoff decisions verified,
+      remaining pinned versions/providers/actions/service images recorded, Prisma path
+      (model-less schema + no placeholder tables + Phase 0 baseline migration
+      requirements) recorded, and Phase 0 handoff in acceptance-review §10 order.
+    - Fresh GitHub clone at reviewed baseline `f610d26` (115 tracked files, no `.env`,
+      no tracked secret env files) verified in WSL: gitleaks 8.30.1 dir no leaks;
+      `pnpm install --frozen-lockfile`; `format:check`; `lint`; `typecheck` (6 tasks);
+      `test` (6 tasks / 80 unit tests: validation 39, database 9, API 21, web 11);
+      `db:validate`; `build` (4 tasks, placeholder public env only, 11-file client-bundle
+      check); `test:integration` (4 tasks / 10 tests against real local PostgreSQL +
+      Redis); `pnpm audit --prod --audit-level=high` no known vulnerabilities; clean
+      worktree after checks. LICENSE present; root + 4 package manifests AGPL-3.0-only.
+    - Live GitHub checks read back: post-merge `main` run `53058069464` on `f610d26`
+      passed all seven jobs; PR #1 runs `53056033785`/`53057368783` passed; PR #1 merged
+      (`f610d26`); branch protection/security settings as recorded in
+      `docs/deployment/ci.md` (solo-maintainer 0 approvals, strict `ci-gate`, etc.).
+      The F9 documentation is merged through a docs-only PR under the same protection.
+    - Recorded known non-blocking caveats/follow-ups in the exit review: solo-maintainer
+      review policy, audit/gitleaks scope, provider-managed `ubuntu-latest` runner
+      image, baseline CSP `'unsafe-inline'`, foundation placeholder public-env policy,
+      no API dev watcher, Prisma Node-26 install notice, no production infrastructure,
+      and open O-1/O-2/O-3/H-08/H-09 gates.
+    - Handoff: **Phase 0 has not started.** Next action is **Phase 0.1 — wait-free
+      contract artifacts** (pointer/manifest/preview schemas, identifier/hash helpers,
+      JCS/crypto golden vectors, error catalog/DTOs, idempotency vectors, registry
+      fixture) before Phase 0.2 baseline migration, Phase 0.3 persistence primitives,
+      and Phase 0.4 protocol/config contracts. No deploy job, production change, or
+      domain code was added.
 
 ---
 
 ## 10. Foundation exit criteria (definition of done)
 
-The foundation is complete only when all of these are observed and reported:
+All ten criteria below were observed and reported at the F9 exit review on 2027-01-01;
+evidence is recorded in
+[`foundation-exit-review.md`](../reviews/foundation-exit-review.md).
 
-- [ ] Git repository/branch exists as confirmed by the owner; foundation files are
+- [x] Git repository/branch exists as confirmed by the owner; foundation files are
       tracked; no secrets or real `.env` files are tracked.
-- [ ] `pnpm install --frozen-lockfile` succeeds from a clean checkout with the pinned
+- [x] `pnpm install --frozen-lockfile` succeeds from a clean checkout with the pinned
       Node LTS and pnpm version; lockfile is committed.
-- [ ] `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build`
+- [x] `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test`, and `pnpm build`
       pass locally and in CI on a clean checkout.
-- [ ] Environment validation fails fast on missing/invalid variables with redacted error
+- [x] Environment validation fails fast on missing/invalid variables with redacted error
       messages; tests prove no secret value is included and `NEXT_PUBLIC_*` separation
       holds.
-- [ ] Local PostgreSQL and Redis start with the pinned Compose services; API `/healthz`
+- [x] Local PostgreSQL and Redis start with the pinned Compose services; API `/healthz`
       returns 200; `/readyz` verifies real PostgreSQL and Redis and returns 503 safely
       when a dependency is unavailable; Supertest integration tests pass.
-- [ ] Next.js production build succeeds with placeholder public env only; minimal page
+- [x] Next.js production build succeeds with placeholder public env only; minimal page
       renders; no fake dashboard metrics/data; no server secrets in client output.
-- [ ] `packages/database` validates and connects; the Phase 0 baseline migration path
+- [x] `packages/database` validates and connects; the Phase 0 baseline migration path
       is recorded (and not replaced by invented domain tables).
-- [ ] CI pipeline passes on a fresh checkout with all required stages and no deploy
+- [x] CI pipeline passes on a fresh checkout with all required stages and no deploy
       steps; branch protection/required checks configured (if repository host supports
       it); provider/version decisions recorded.
-- [ ] No publishing domain code, iframe runtime, analytics, CDN provider, asset/scanning
+- [x] No publishing domain code, iframe runtime, analytics, CDN provider, asset/scanning
       limits, production domains, or production deployment exists yet.
-- [ ] Foundation README documents local setup/commands and destructive-command policy;
+- [x] Foundation README documents local setup/commands and destructive-command policy;
       `LICENSE` (AGPL-3.0-only) and package license metadata are present.
 
 ---
