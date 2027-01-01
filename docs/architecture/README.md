@@ -36,7 +36,8 @@ for the gate and owner of each.
 
 | Plan | Status | Date | Summary |
 |---|---|---|---|
-| [Repository Foundation Implementation Plan](./plans/repository-foundation-plan.md) | **F0–F9 COMPLETE — foundation closed; Phase 0.1 handoff ready; Phase 0 not started** | 2027-01-01 | Root pnpm + Turborepo workspace, lockfile, `packages/validation` (39 tests), local `infrastructure/docker/compose.yaml` (pinned PostgreSQL 18.6-alpine + Redis 8.10-alpine, running healthy), `packages/database` (Prisma 7.10.1, model-less schema confirmed, lazy client factory + `SELECT 1` probe; 9 unit tests + 1 live PostgreSQL integration test), `apps/api` (NestJS 12.8.0 ESM shell with `/healthz` + real-dependency `/readyz`, CORS/Helmet/timeouts/validation/log-level-aware redacting logger/graceful shutdown; 21 unit tests + 9 Supertest integration tests), and `apps/web` (Next.js 16.5.3 App Router, React 19.3.1, Tailwind CSS 4.3.5, shadcn/ui radix-nova Button, minimal real shell page with API health link, env boundary, baseline security headers/CSP, client-bundle leak check; 11 unit tests). F1–F7 checks pass in WSL Ubuntu 26.04.1 with exact Linux Node 26.15.1 / pnpm 12.31.0 / Turbo 2.11.19; web production build succeeds with placeholder public env, and F7 local verification passed on 2027-01-01 with a gitignored `.env` copied from `.env.example` and healthy Compose services (80 unit + 10 integration tests, forced-fresh build, live API/web smoke). F8 added `.github/workflows/ci.yml` and `docs/deployment/ci.md` (all §7 stages, pinned action SHAs, pinned services, audit/gitleaks, `ci-gate`; validated with actionlint 1.7.12, audit, gitleaks, and clean-copy command simulation), then after explicit owner approval: initial commit `17a8426`, public GitHub remote `https://github.com/usmanahmad8/widgetforge.git`, push to `main`, green GitHub Actions run `53055442487` (all seven jobs including `ci-gate`), and `main` branch protection/security settings applied (PR required, strict `ci-gate`, 0 required approvals as an owner-approved solo-maintainer adjustment, stale-approval dismissal, conversation resolution, admins enforced, no force-push/deletion, Actions SHA pinning required, default workflow read, native secret scanning/push protection enabled). F9 exit review passed on a fresh GitHub clone at `f610d26` (frozen install, format, lint, typecheck, 80 unit tests, db:validate, placeholder-env build, 10 live integration tests, audit, gitleaks, clean worktree); all ten §10 criteria checked and Phase 0.1 handoff recorded in [Foundation Exit Review and Phase 0 Handoff](./reviews/foundation-exit-review.md). Phase 0 not started. Native Windows `turbo.exe` remains blocked by Smart App Control and is not used. |
+| [Repository Foundation Implementation Plan](./plans/repository-foundation-plan.md) | **F0–F9 COMPLETE — foundation closed** | 2027-01-01 | Root pnpm + Turborepo workspace, lockfile, `packages/validation` (39 tests), local `infrastructure/docker/compose.yaml` (pinned PostgreSQL 18.6-alpine + Redis 8.10-alpine, running healthy), `packages/database` (Prisma 7.10.1, model-less schema confirmed, lazy client factory + `SELECT 1` probe; 9 unit tests + 1 live PostgreSQL integration test), `apps/api` (NestJS 12.8.0 ESM shell with `/healthz` + real-dependency `/readyz`, CORS/Helmet/timeouts/validation/log-level-aware redacting logger/graceful shutdown; 21 unit tests + 9 Supertest integration tests), and `apps/web` (Next.js 16.5.3 App Router, React 19.3.1, Tailwind CSS 4.3.5, shadcn/ui radix-nova Button, minimal real shell page with API health link, env boundary, baseline security headers/CSP, client-bundle leak check; 11 unit tests). F1–F7 checks pass in WSL Ubuntu 26.04.1 with exact Linux Node 26.15.1 / pnpm 12.31.0 / Turbo 2.11.19; web production build succeeds with placeholder public env, and F7 local verification passed on 2027-01-01 with a gitignored `.env` copied from `.env.example` and healthy Compose services (80 unit + 10 integration tests, forced-fresh build, live API/web smoke). F8 added `.github/workflows/ci.yml` and `docs/deployment/ci.md` (all §7 stages, pinned action SHAs, pinned services, audit/gitleaks, `ci-gate`; validated with actionlint 1.7.12, audit, gitleaks, and clean-copy command simulation), then after explicit owner approval: initial commit `17a8426`, public GitHub remote `https://github.com/usmanahmad8/widgetforge.git`, push to `main`, green GitHub Actions run `53055442487` (all seven jobs including `ci-gate`), and `main` branch protection/security settings applied (PR required, strict `ci-gate`, 0 required approvals as an owner-approved solo-maintainer adjustment, stale-approval dismissal, conversation resolution, admins enforced, no force-push/deletion, Actions SHA pinning required, default workflow read, native secret scanning/push protection enabled). F9 exit review passed on a fresh GitHub clone at `f610d26` (frozen install, format, lint, typecheck, 80 unit tests, db:validate, placeholder-env build, 10 live integration tests, audit, gitleaks, clean worktree); all ten §10 criteria checked and Phase 0.1 handoff recorded in [Foundation Exit Review and Phase 0 Handoff](./reviews/foundation-exit-review.md). Native Windows `turbo.exe` remains blocked by Smart App Control and is not used. |
+| [Phase 0.1 — Wait-Free Contract Artifacts](./contracts/phase-0.1-contracts.md) | **COMPLETE (2027-01-01); Phase 0.2 database baseline next** | 2027-01-01 | `@widgetforge/shared-types` (121 tests) + `@widgetforge/widget-core` (12 tests): pointer/manifest/preview JSON Schemas + Zod validators, identifiers/manifest URLs, RFC 8785 JCS/SHA-256 golden vectors + field-change matrix, publish/rollback DTOs/headers, error catalog/envelope, idempotency fingerprint vectors/spec, preview capability contract, and `faq` registry fixture v1 (schema/defaults/limits/messages/migration template/build manifest + real fixture SRI/sample config + manifest). No database migration or domain route yet. |
 
 ### Foundation kickoff decisions approved 2026-12-31 (F0)
 
@@ -280,11 +281,34 @@ after checks; LICENSE present and root + 4 package manifests declare AGPL-3.0-on
 all ten checked exit criteria, verified F0 kickoff decisions, remaining pinned
 versions/providers/actions/images, the model-less Prisma path and Phase 0 baseline
 migration requirements, known non-blocking caveats, and the Phase 0 handoff in
-acceptance-review §10 order. **Next action: Phase 0.1 — wait-free contract artifacts**
-(pointer/manifest/preview schemas, identifier/hash helpers, JCS/crypto golden vectors,
-DTOs/error catalog, idempotency vectors, registry fixture). Phase 0 has not started;
-O-1/O-2/O-3 and H-08 remain open; ADR-0004 iframe runtime remains disabled; no
-production deployment, migration, or domain code exists.
+acceptance-review §10 order. O-1/O-2/O-3 and H-08 remain open; ADR-0004 iframe runtime
+remains disabled; no production deployment or domain migration exists.
+
+Phase 0.1 execution status — **COMPLETE (2027-01-01; Phase 0.2 next):** implemented and
+verified the wait-free contract artifacts in two new packages:
+`@widgetforge/shared-types` (**5 test files / 121 tests**) — JSON Schema Draft 2020-12 +
+Zod validators for live pointer v1, stored manifest v1, preview manifest envelope and
+descriptor, and error envelope; identifier/regex helpers (`publicId` `wf_[A-Z2-7]{26}`,
+`deliveryId` `wd_[A-Z2-7]{26}`, `previewSecret` 43-char base64url, `manifestHash` path
+64-hex and `sha256:` digest, `If-Match` revision, 16–128 char `Idempotency-Key`);
+immutable manifest URL build/parse helpers; RFC 8785 JCS canonicalization + SHA-256
+`manifestHash`/`contentDigest` with frozen golden vectors and field-change matrix
+(including allowedDomains-only-in-pointer and version/publishedAt exclusions); publish
+and rollback request/response DTOs with optional nullable `expectedLiveVersion`;
+error catalog (`API_ERROR_CODES` + `LOADER_ERROR_CODES`), HTTP mappings, one consistent
+error envelope and validation-issue details; preview session request/response and
+preview capability URL/hash contract; and idempotency fingerprint vectors
+(method + resolved path + canonical query + JCS body + preconditions) plus TTL/scope/
+classification and the full behavior contract including concurrent duplicates. Also
+`@widgetforge/widget-core` (**1 test file / 12 tests**) — trusted `faq` fixture type
+v1: strict config schema, defaults, content limits, documented validation messages,
+migration fixture template, registry build-manifest format (`faq@1.0.0` → bundle URL +
+SRI), placeholder bundle whose real SHA-384 SRI is verified in fixtures, and valid sample
+config + manifest (production and derived preview). Build/typecheck/lint/tests pass for
+both packages; **133 new unit/contract tests** (total workspace unit tests 213). No
+database migration, domain route, renderer, or production config added. Details:
+[Phase 0.1 Contract Artifacts](./contracts/phase-0.1-contracts.md). **Next: Phase 0.2 —
+baseline Prisma migration + constraint tests.**
 
 ## Architecture decision records
 

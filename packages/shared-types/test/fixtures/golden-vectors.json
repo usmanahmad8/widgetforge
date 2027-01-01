@@ -1,0 +1,51 @@
+{
+  "manifestFixture": "golden-manifest.json",
+  "canonicalManifest": "{\"config\":{\"appearance\":{\"accentColor\":\"#2563eb\",\"theme\":\"light\"},\"items\":[{\"answer\":\"Copy the snippet from the dashboard and paste it into your page.\",\"question\":\"How do I install it?\"},{\"answer\":\"Yes. Update the widget appearance and publish a new version.\",\"question\":\"Can I change the colors?\"}],\"title\":\"Frequently asked questions\"},\"deliveryId\":\"wd_X4T2K7M7P3Q6R2S5V6W2Y4Z6B3\",\"locale\":\"en\",\"manifestVersion\":1,\"publishedAt\":\"2026-12-31T10:00:00.000Z\",\"runtime\":{\"bundle\":\"https://cdn.widgetforge.example/sdk/v1/types/faq/1.0.0/faq.8b7c6d5e.js\",\"integrity\":\"sha384-xLYEtQlIfunGwxXN20Tfik5AFACX8wzTdTDkCy3hXu+b02222NJWUlmC8/vkLIAI\",\"mode\":\"shadow-dom\"},\"type\":{\"id\":\"faq\",\"schemaVersion\":1,\"version\":\"1.0.0\"},\"version\":1}",
+  "manifestHash": "sha256:0b6bb2015b202191cb7704ef5f53bb0d4b041d38ac987ced7ec55425138de926",
+  "contentDigest": "sha256:bb59847263bfbff5e29078b9fd02c232b1308b8ed6b452e274ebe5883a5c58b9",
+  "idempotencyVectors": [
+    {
+      "name": "publish body + unsorted query + If-Match",
+      "input": {
+        "method": "post",
+        "path": "/v1/workspaces/ws_01/widgets/wid_01/publish",
+        "query": "limit=20&cursor=abc&state=unpublished",
+        "body": {
+          "note": "Ship FAQ",
+          "expectedLiveVersion": 3,
+          "draftRevision": 4
+        },
+        "ifMatch": "\"4\""
+      },
+      "expectedCanonicalPayload": "{\"body\":\"{\\\"draftRevision\\\":4,\\\"expectedLiveVersion\\\":3,\\\"note\\\":\\\"Ship FAQ\\\"}\",\"method\":\"POST\",\"path\":\"/v1/workspaces/ws_01/widgets/wid_01/publish\",\"preconditionHeaders\":{\"ifMatch\":\"\\\"4\\\"\"},\"query\":\"cursor=abc&limit=20&state=unpublished\"}",
+      "expectedFingerprint": "673fc761aea55e72e54ed2d5e6cd635cc6a255667f212f0e76c6dd2dc737e0aa"
+    },
+    {
+      "name": "rollback endpoint with body and empty query",
+      "input": {
+        "method": "POST",
+        "path": "/v1/workspaces/ws_01/widgets/wid_01/rollback",
+        "query": "",
+        "body": {
+          "toVersion": 3,
+          "expectedLiveVersion": 4,
+          "reason": "Rollback"
+        },
+        "ifMatch": null
+      },
+      "expectedCanonicalPayload": "{\"body\":\"{\\\"expectedLiveVersion\\\":4,\\\"reason\\\":\\\"Rollback\\\",\\\"toVersion\\\":3}\",\"method\":\"POST\",\"path\":\"/v1/workspaces/ws_01/widgets/wid_01/rollback\",\"preconditionHeaders\":{\"ifMatch\":null},\"query\":\"\"}",
+      "expectedFingerprint": "9a8e1833ebf8d7d49e19947888375a83604b8fdf78fffc28d65d51f85359fb32"
+    },
+    {
+      "name": "duplicate query parameters sort deterministically",
+      "input": {
+        "method": "GET",
+        "path": "/v1/workspaces/ws_01/widgets/wid_01/versions",
+        "query": "state=unpublished&limit=20&cursor=abc&cursor=def",
+        "ifMatch": null
+      },
+      "expectedCanonicalPayload": "{\"body\":null,\"method\":\"GET\",\"path\":\"/v1/workspaces/ws_01/widgets/wid_01/versions\",\"preconditionHeaders\":{\"ifMatch\":null},\"query\":\"cursor=abc&cursor=def&limit=20&state=unpublished\"}",
+      "expectedFingerprint": "51b30e4de0c112f36c1d377ee906360004af8db762b998f25cefd4fdd1ca261a"
+    }
+  ]
+}

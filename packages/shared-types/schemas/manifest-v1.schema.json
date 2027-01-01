@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:widgetforge:schema:manifest:v1",
+  "title": "WidgetForge Stored Manifest v1",
+  "description": "Immutable stored production manifest v1. Canonical bytes are JCS(manifest); manifestHash = sha256:<hex> of those exact bytes and contentDigest hashes JCS(manifest without version and publishedAt). The manifest identifies the widget by immutable deliveryId and never contains publicId or allowedDomains.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifestVersion",
+    "deliveryId",
+    "version",
+    "publishedAt",
+    "type",
+    "runtime",
+    "locale",
+    "config"
+  ],
+  "properties": {
+    "manifestVersion": {
+      "const": 1
+    },
+    "deliveryId": {
+      "type": "string",
+      "pattern": "^wd_[A-Z2-7]{26}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "publishedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+    },
+    "type": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "schemaVersion"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "bundle", "integrity"],
+      "properties": {
+        "mode": {
+          "enum": ["shadow-dom", "sandboxed-iframe"]
+        },
+        "bundle": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^\\s]+$"
+        },
+        "integrity": {
+          "type": "string",
+          "pattern": "^sha(?:256|384|512)-[A-Za-z0-9+/_-]+={0,2}$"
+        }
+      }
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+    },
+    "config": {
+      "type": "object",
+      "description": "Normalized, schema-validated widget configuration for the pinned type/schemaVersion; content rules are enforced by the registry schema."
+    }
+  }
+}

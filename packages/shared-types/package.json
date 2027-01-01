@@ -1,0 +1,36 @@
+{
+  "name": "@widgetforge/shared-types",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Phase 0 contracts, schemas, identifiers, canonical hashing, DTOs, and error taxonomy for WidgetForge",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./schemas/*": "./schemas/*"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "schemas"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "lint": "eslint src test vitest.config.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "ajv": "8.21.0",
+    "ajv-formats": "3.0.1",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

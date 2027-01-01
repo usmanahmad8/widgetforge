@@ -1,0 +1,17 @@
+{
+  "title": "Frequently asked questions",
+  "items": [
+    {
+      "question": "How do I install it?",
+      "answer": "Copy the snippet from the dashboard and paste it into your page."
+    },
+    {
+      "question": "Can I change the colors?",
+      "answer": "Yes. Update the widget appearance and publish a new version."
+    }
+  ],
+  "appearance": {
+    "theme": "light",
+    "accentColor": "#2563eb"
+  }
+}

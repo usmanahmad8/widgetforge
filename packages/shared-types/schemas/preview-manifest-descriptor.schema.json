@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:widgetforge:schema:preview-manifest-descriptor:v1",
+  "title": "WidgetForge Preview Manifest Descriptor",
+  "description": "Response shape of GET /v1/preview/manifest: ephemeral preview manifest plus, only for sandboxed-iframe types, the single-manifest capability URL and its manifest hash.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["manifest", "expiresAt"],
+  "properties": {
+    "manifest": {
+      "$ref": "urn:widgetforge:schema:preview-manifest:v1"
+    },
+    "previewManifestUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?/v/[A-Za-z0-9_-]{43}/manifest\\.json$"
+    },
+    "previewManifestHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "expiresAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["manifest"],
+        "properties": {
+          "manifest": {
+            "type": "object",
+            "properties": {
+              "runtime": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "const": "sandboxed-iframe"
+                  }
+                },
+                "required": ["mode"]
+              }
+            },
+            "required": ["runtime"]
+          }
+        }
+      },
+      "then": {
+        "required": ["previewManifestUrl", "previewManifestHash"]
+      },
+      "else": {
+        "not": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": ["previewManifestUrl"]
+            },
+            {
+              "type": "object",
+              "required": ["previewManifestHash"]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

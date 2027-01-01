@@ -1,0 +1,34 @@
+{
+  "manifestVersion": 1,
+  "deliveryId": "wd_X4T2K7M7P3Q6R2S5V6W2Y4Z6B3",
+  "version": 1,
+  "publishedAt": "2026-12-31T10:00:00.000Z",
+  "type": {
+    "id": "faq",
+    "version": "1.0.0",
+    "schemaVersion": 1
+  },
+  "runtime": {
+    "mode": "shadow-dom",
+    "bundle": "https://cdn.widgetforge.example/sdk/v1/types/faq/1.0.0/faq.8b7c6d5e.js",
+    "integrity": "sha384-xLYEtQlIfunGwxXN20Tfik5AFACX8wzTdTDkCy3hXu+b02222NJWUlmC8/vkLIAI"
+  },
+  "locale": "en",
+  "config": {
+    "title": "Frequently asked questions",
+    "items": [
+      {
+        "question": "How do I install it?",
+        "answer": "Copy the snippet from the dashboard and paste it into your page."
+      },
+      {
+        "question": "Can I change the colors?",
+        "answer": "Yes. Update the widget appearance and publish a new version."
+      }
+    ],
+    "appearance": {
+      "theme": "light",
+      "accentColor": "#2563eb"
+    }
+  }
+}
