@@ -116,8 +116,12 @@ Phase 0.2 enabled the migration gate in this job. After install, CI runs:
    means the migrated database matches the Prisma schema (no drift).
 3. `pnpm test:integration` — pinning the same migration deploy inside the database
    package's `test:integration` script is idempotent (no pending migrations), then the
-   database baseline constraint/trigger/plan/lock tests (10) + connectivity probe (1)
-   and the API Supertest tests (9) run locally.
+   database integration suite (7 files / 44 tests: baseline constraints/triggers/plans 10,
+   connectivity probe 1, idempotency 10, outbox 9, outbox-queue 2, audit 2, locks/races
+   10) and the API Supertest tests (9) run. Since Phase 0.3 the database suite also uses
+   the job's `REDIS_URL`/`TEST_REDIS_URL` (Redis DB 1) for the BullMQ outbox-queue tests
+   (`bullmq` 6.9.13 + `ioredis` 6.2.0); each run uses unique queue names and obliterates
+   only its own test queues, so no Redis volume reset is needed.
 
 No destructive commands (`down -v`, `migrate reset`, etc.) are used; service containers
 are ephemeral per run. Refer to

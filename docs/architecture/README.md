@@ -38,7 +38,8 @@ for the gate and owner of each.
 |---|---|---|---|
 | [Repository Foundation Implementation Plan](./plans/repository-foundation-plan.md) | **F0–F9 COMPLETE — foundation closed** | 2027-01-01 | Root pnpm + Turborepo workspace, lockfile, `packages/validation` (39 tests), local `infrastructure/docker/compose.yaml` (pinned PostgreSQL 18.6-alpine + Redis 8.10-alpine, running healthy), `packages/database` (Prisma 7.10.1, model-less schema confirmed, lazy client factory + `SELECT 1` probe; 9 unit tests + 1 live PostgreSQL integration test), `apps/api` (NestJS 12.8.0 ESM shell with `/healthz` + real-dependency `/readyz`, CORS/Helmet/timeouts/validation/log-level-aware redacting logger/graceful shutdown; 21 unit tests + 9 Supertest integration tests), and `apps/web` (Next.js 16.5.3 App Router, React 19.3.1, Tailwind CSS 4.3.5, shadcn/ui radix-nova Button, minimal real shell page with API health link, env boundary, baseline security headers/CSP, client-bundle leak check; 11 unit tests). F1–F7 checks pass in WSL Ubuntu 26.04.1 with exact Linux Node 26.15.1 / pnpm 12.31.0 / Turbo 2.11.19; web production build succeeds with placeholder public env, and F7 local verification passed on 2027-01-01 with a gitignored `.env` copied from `.env.example` and healthy Compose services (80 unit + 10 integration tests, forced-fresh build, live API/web smoke). F8 added `.github/workflows/ci.yml` and `docs/deployment/ci.md` (all §7 stages, pinned action SHAs, pinned services, audit/gitleaks, `ci-gate`; validated with actionlint 1.7.12, audit, gitleaks, and clean-copy command simulation), then after explicit owner approval: initial commit `17a8426`, public GitHub remote `https://github.com/usmanahmad8/widgetforge.git`, push to `main`, green GitHub Actions run `53055442487` (all seven jobs including `ci-gate`), and `main` branch protection/security settings applied (PR required, strict `ci-gate`, 0 required approvals as an owner-approved solo-maintainer adjustment, stale-approval dismissal, conversation resolution, admins enforced, no force-push/deletion, Actions SHA pinning required, default workflow read, native secret scanning/push protection enabled). F9 exit review passed on a fresh GitHub clone at `f610d26` (frozen install, format, lint, typecheck, 80 unit tests, db:validate, placeholder-env build, 10 live integration tests, audit, gitleaks, clean worktree); all ten §10 criteria checked and Phase 0.1 handoff recorded in [Foundation Exit Review and Phase 0 Handoff](./reviews/foundation-exit-review.md). Native Windows `turbo.exe` remains blocked by Smart App Control and is not used. |
 | [Phase 0.1 — Wait-Free Contract Artifacts](./contracts/phase-0.1-contracts.md) | **COMPLETE (2027-01-01)** | 2027-01-01 | `@widgetforge/shared-types` (121 tests) + `@widgetforge/widget-core` (12 tests): pointer/manifest/preview JSON Schemas + Zod validators, identifiers/manifest URLs, RFC 8785 JCS/SHA-256 golden vectors + field-change matrix, publish/rollback DTOs/headers, error catalog/envelope, idempotency fingerprint vectors/spec, preview capability contract, and `faq` registry fixture v1 (schema/defaults/limits/messages/migration template/build manifest + real fixture SRI/sample config + manifest). No database migration or domain route yet. |
-| [Phase 0.2 — Database Baseline](./contracts/phase-0.2-database-baseline.md) | **COMPLETE (2027-01-02); Phase 0.3 persistence primitives next** | 2027-01-02 | `packages/database`: 11 Prisma models + reviewed baseline migration (`20270101000000_baseline`) with raw-SQL checks, composite/direct tenant FKs, partial listing/claim indexes, version immutability and audit append-only triggers. Fresh PostgreSQL 18.6 test DB: migrate deploy, zero drift, 10 baseline constraint/trigger/plan/lock integration tests + probe (11 total). CI integration job applies migrations + drift check before tests. No API/worker/domain route added. |
+| [Phase 0.2 — Database Baseline](./contracts/phase-0.2-database-baseline.md) | **COMPLETE (2027-01-02)** | 2027-01-02 | `packages/database`: 11 Prisma models + reviewed baseline migration (`20270101000000_baseline`) with raw-SQL checks, composite/direct tenant FKs, partial listing/claim indexes, version immutability and audit append-only triggers. Fresh PostgreSQL 18.6 test DB: migrate deploy, zero drift, 10 baseline constraint/trigger/plan/lock integration tests + probe (11 total). CI integration job applies migrations + drift check before tests. No API/worker/domain route added. |
+| [Phase 0.3 — Persistence Primitives](./contracts/phase-0.3-persistence-primitives.md) | **COMPLETE (2027-01-02); Phase 0.4 protocol/configuration contracts next** | 2027-01-02 | `packages/database` (no new migration): idempotency reservation/replay/expiry/cleanup (`executeIdempotently`, 409 conflict, concurrent duplicates, cleanup races); outbox writer + claim/lease (`FOR UPDATE SKIP LOCKED`) + jittered backoff + DLQ at 10 attempts + manual retry + 30-day cleanup; BullMQ producer bridge `@widgetforge/database/outbox-queue` (`jobId = outbox.id`, verified on real Redis); audit writer for 13 actions; widget/draft row-lock helpers and asset pin/GC lock helpers with publish-vs-GC and purge/restore race tests. 14 new unit + 33 new integration tests (database integration total 44; workspace unit 227, workspace integration 53). No API/worker/purge-consumer route added. |
 
 ### Foundation kickoff decisions approved 2026-12-31 (F0)
 
@@ -311,7 +312,7 @@ database migration, domain route, renderer, or production config added. Details:
 [Phase 0.1 Contract Artifacts](./contracts/phase-0.1-contracts.md). Phase 0.2
 subsequently completed the database baseline.
 
-Phase 0.2 execution status — **COMPLETE (2027-01-02); Phase 0.3 next:** replaced the
+Phase 0.2 execution status — **COMPLETE (2027-01-02):** replaced the
 model-less foundation schema in `packages/database/prisma/schema.prisma` with the Phase
 0.2 baseline models (`User`, `Workspace`, `Membership`, `Widget`, `WidgetDraft`,
 `WidgetVersion`, `Asset`, `WidgetVersionAsset`, `AuditLog`, `OutboxEvent`,
@@ -337,6 +338,42 @@ partial-index query plans, widget row-lock serialization; plus 1 connectivity pr
 Db-level `FOR UPDATE NOWAIT` contention/release verified; full purge/restore worker race
 test plan recorded for Phase 0.3. No API routes, workers, or production actions added.
 Details: [Phase 0.2 Database Baseline](./contracts/phase-0.2-database-baseline.md).
+
+Phase 0.3 execution status — **COMPLETE (2027-01-02); Phase 0.4 next:** added persistence
+primitives in `packages/database/src/` (`sql.ts`, `idempotency.ts`, `outbox.ts`,
+`outbox-queue.ts`, `audit.ts`, `locks.ts`) exported from the package root, with the
+BullMQ producer bridge on the separate `@widgetforge/database/outbox-queue` subpath.
+Idempotency: fast-path classify via shared-types, `reserveIdempotencyKey` (delete expired
+`expires_at <= now`, insert reservation with `ON CONFLICT DO NOTHING`, `created_at = now`),
+`completeIdempotencyKey` (status/body/`completed_at`, `expires_at = +24 h`),
+`executeIdempotently` (single transaction, concurrent duplicates block on the unique key
+then roll back and replay or raise `IdempotencyConflictError` 409), and
+`cleanupExpiredIdempotencyKeys` (bounded `SKIP LOCKED` batches). Outbox:
+`enqueueOutboxEvent`, §9.5 envelope, `computeOutboxBackoffDelayMs` (raw = min(15 min,
+5 s × 2^(n−1)), equal jitter), `claimDueOutboxEvents` (partial claim index +
+`FOR UPDATE SKIP LOCKED`, 30 s lease via `next_attempt_at`), `markOutboxEventProcessed`,
+`recordOutboxFailure` (attempts++, sanitized `last_error` ≤ 2000, DLQ on 10th failure),
+`retryDeadLetteredOutboxEvent` (manual retry resets state), `cleanupOutboxEvents`
+(processed/dead-lettered older than 30 days, unprocessed never deleted); queue bridge
+`outboxQueueJobOptions` (`jobId = eventId` UUID, attempts 1, remove terminal jobs),
+`enqueueOutboxEvent(queue,row)`, `sweepOutboxToQueue`. Audit: `AUDIT_ACTIONS` (13) and
+`writeAuditLog` validating action/actor/metadata/requestId (`^req_...`) before SQL.
+Locks: `lockWidgetForUpdate`, `lockDraftForUpdate`, `lockWidgetAndDraftForUpdate`
+(widget → draft order, optional `NOWAIT`), `lockAssetsForShare` (`FOR KEY SHARE`),
+`insertVersionAssetPins`, `lockAssetForUpdate`, `deleteUnreferencedAsset` (FOR UPDATE,
+re-check pins, delete only unpinned). No new migration was required; baseline schema and
+migration are unchanged. Added runtime deps `@widgetforge/shared-types` (workspace),
+`bullmq` 6.9.13, `ioredis` 6.2.0; `msgpackr-extract: false` in `pnpm-workspace.yaml`
+(optional native accelerator skipped; JS fallback used). Verified locally against
+PostgreSQL 18.6 (`widgetforge_phase0_test`) and Redis 8.10 DB 1: database integration
+suite **7 files / 44 tests** (baseline 10, probe 1, idempotency 10, outbox 9, outbox-queue
+2 on real Redis/BullMQ, audit 2, locks 10 incl. publish-vs-GC and three purge/restore
+races); database unit suite **2 files / 23 tests**; workspace **227 unit tests** and
+**53 integration tests** (5 tasks; API 9); full `format:check`/`lint`/`typecheck`
+(9 tasks)/`build` (6 tasks)/`db:validate`/`db:drift:check`/frozen install/audit/
+actionlint/gitleaks pass. No API routes, workers, purge consumer, or production actions
+added; `packages/database` dist self-import of main and outbox-queue subpath verified.
+Details: [Phase 0.3 Persistence Primitives](./contracts/phase-0.3-persistence-primitives.md).
 
 ## Architecture decision records
 

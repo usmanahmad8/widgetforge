@@ -15,13 +15,15 @@ repository is a monorepo built with pnpm workspaces and Turborepo under the
   [`docs/architecture/contracts/phase-0.1-contracts.md`](docs/architecture/contracts/phase-0.1-contracts.md)
 - Phase 0.2 database baseline:
   [`docs/architecture/contracts/phase-0.2-database-baseline.md`](docs/architecture/contracts/phase-0.2-database-baseline.md)
+- Phase 0.3 persistence primitives:
+  [`docs/architecture/contracts/phase-0.3-persistence-primitives.md`](docs/architecture/contracts/phase-0.3-persistence-primitives.md)
 
 ## Foundation status
 
 The architecture is owner-approved and the repository foundation was built in stages
 (F0–F9 in the foundation plan). **F0–F9 are complete — the foundation is closed. Phase
-0.1 (contract artifacts) and Phase 0.2 (database baseline) are also complete; Phase 0.3
-(persistence primitives) is next.**
+0.1 (contract artifacts), Phase 0.2 (database baseline), and Phase 0.3 (persistence
+primitives) are also complete; Phase 0.4 (protocol/configuration contracts) is next.**
 
 - F0: implementation approval, prerequisites verified, and Git initialized locally on
   `main` (the initial commit, public GitHub remote, and push followed in F8 after
@@ -84,8 +86,8 @@ The architecture is owner-approved and the repository foundation was built in st
   clean worktree all passed. All ten exit criteria are checked; pinned versions, the
   Prisma path, known caveats, and the Phase 0 handoff are recorded in
   [`docs/architecture/reviews/foundation-exit-review.md`](docs/architecture/reviews/foundation-exit-review.md).
-  Its handoff identified Phase 0.1 as the next action; Phase 0.1 and Phase 0.2 are now
-  complete.
+  Its handoff identified Phase 0.1 as the next action; Phase 0.1, Phase 0.2, and Phase
+  0.3 are now complete.
 - Phase 0.1 (complete 2027-01-01): `packages/shared-types` (`@widgetforge/shared-types`,
   **121 tests**) and `packages/widget-core` (`@widgetforge/widget-core`, **12 tests**)
   add pointer/manifest/preview JSON Schemas + Zod validators, identifier/hash/manifest
@@ -108,9 +110,26 @@ The architecture is owner-approved and the repository foundation was built in st
   migrations and checks drift before tests. Dev-only `pg`/`@types/pg` 8.23.1 added for
   direct-SQL tests. See
   [`docs/architecture/contracts/phase-0.2-database-baseline.md`](docs/architecture/contracts/phase-0.2-database-baseline.md).
-  **Next: Phase 0.3 — persistence primitives** (idempotency reservation/replay/expiry,
-  outbox claim/retry/DLQ/cleanup, audit writer, draft row lock, asset pin/GC helpers,
-  real PostgreSQL/Redis integration tests). O-1/O-2/O-3 and the separate iframe
+- Phase 0.3 (complete 2027-01-02): `packages/database` now exports persistence primitives
+  built on the baseline schema (no new migration): idempotency
+  reservation/replay/expiry/cleanup (`executeIdempotently`, concurrent duplicates
+  serialize and replay or return `IDEMPOTENCY_CONFLICT`); outbox writer, claim + 30 s
+  lease (`FOR UPDATE SKIP LOCKED`), jittered exponential backoff, dead-letter at 10
+  attempts, manual retry, 30-day cleanup; a BullMQ producer bridge
+  (`@widgetforge/database/outbox-queue`, `jobId = outbox.id`) verified against real
+  Redis; the append-only audit writer for the 13 defined actions; and widget/draft row
+  locks plus asset pin (`FOR KEY SHARE`) / GC (`FOR UPDATE`) helpers. Verified with
+  **227 workspace unit tests** (database 23 = 9 existing + 14 new) and **53 workspace
+  integration tests** (database 7 files / 44 tests against real PostgreSQL 18.6 and
+  Redis 8.10 + API Supertest 9); `db:validate`, drift check, build, lint, format,
+  frozen install, audit, actionlint, and gitleaks all pass. New exact dependencies:
+  `bullmq` 6.9.13, `ioredis` 6.2.0 (runtime), `@widgetforge/shared-types` (workspace);
+  `msgpackr-extract` native build disabled in `pnpm-workspace.yaml`. See
+  [`docs/architecture/contracts/phase-0.3-persistence-primitives.md`](docs/architecture/contracts/phase-0.3-persistence-primitives.md).
+  **Next: Phase 0.4 — protocol/configuration contracts** (iframe protocol v1 schema +
+  validators + adversarial vectors, CSP/topology templates and production config
+  validator, iframe styling/CSP browser spike, embed-domain checker, rate-limit policy,
+  contract/CI gates, Phase 0 exit checklist). O-1/O-2/O-3 and the separate iframe
   security approval (H-08) remain open; ADR-0004 iframe runtime stays disabled.
 
 **Development environment on this Windows host:** native Windows `turbo.exe` is blocked
@@ -245,18 +264,18 @@ running locally for later foundation steps. WSL can reach them at `127.0.0.1:543
 
 ## Root commands (run inside WSL Ubuntu)
 
-| Command                                                          | Purpose                                                                                                                                                                           |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pnpm format`                                                    | Format the repository with Prettier                                                                                                                                               |
-| `pnpm format:check`                                              | Verify formatting without changing files                                                                                                                                          |
-| `pnpm lint`                                                      | Run ESLint across the repository                                                                                                                                                  |
-| `pnpm build`                                                     | Build all workspace packages via Turborepo (currently 6; web build needs `NEXT_PUBLIC_API_BASE_URL` or root `.env`)                                                               |
-| `pnpm typecheck`                                                 | Type-check all workspace packages (currently 6; web runs `next typegen` first)                                                                                                    |
-| `pnpm test`                                                      | Run unit tests via Turborepo (currently 6 packages / 213 tests)                                                                                                                   |
-| `pnpm test:integration`                                          | DB migration/constraint tests + API health/readiness tests against live PostgreSQL/Redis; export `DATABASE_URL` (dedicated test DB) and `REDIS_URL` (or `TEST_*` overrides) first |
-| `pnpm dev`                                                       | Start persistent dev tasks — currently only `apps/web` (`next dev`, default port 3000; API has `build` + `start` only)                                                            |
-| `pnpm db:validate`, `pnpm db:generate`, `pnpm db:migrate:deploy` | Prisma database tasks (`packages/database`; see its README)                                                                                                                       |
-| `pnpm clean`                                                     | Run package `clean` tasks (once packages define them)                                                                                                                             |
+| Command                                                          | Purpose                                                                                                                                                                                                                    |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm format`                                                    | Format the repository with Prettier                                                                                                                                                                                        |
+| `pnpm format:check`                                              | Verify formatting without changing files                                                                                                                                                                                   |
+| `pnpm lint`                                                      | Run ESLint across the repository                                                                                                                                                                                           |
+| `pnpm build`                                                     | Build all workspace packages via Turborepo (currently 6; web build needs `NEXT_PUBLIC_API_BASE_URL` or root `.env`)                                                                                                        |
+| `pnpm typecheck`                                                 | Type-check all workspace packages (currently 6; web runs `next typegen` first)                                                                                                                                             |
+| `pnpm test`                                                      | Run unit tests via Turborepo (currently 6 packages / 227 tests)                                                                                                                                                            |
+| `pnpm test:integration`                                          | DB migration/constraint + persistence-primitive + outbox-queue tests and API health/readiness tests against live PostgreSQL/Redis; export `DATABASE_URL` (dedicated test DB) and `REDIS_URL` (or `TEST_*` overrides) first |
+| `pnpm dev`                                                       | Start persistent dev tasks — currently only `apps/web` (`next dev`, default port 3000; API has `build` + `start` only)                                                                                                     |
+| `pnpm db:validate`, `pnpm db:generate`, `pnpm db:migrate:deploy` | Prisma database tasks (`packages/database`; see its README)                                                                                                                                                                |
+| `pnpm clean`                                                     | Run package `clean` tasks (once packages define them)                                                                                                                                                                      |
 
 Existing approved documentation (`AGENTS.md`, `.opencode/`, and `docs/`) is intentionally
 excluded from Prettier reformatting so the architecture record stays stable.
@@ -272,7 +291,7 @@ excluded from Prettier reformatting so the architecture record stays stable.
 ├── eslint.config.mjs, .prettierrc.json, .prettierignore        lint/format baseline
 ├── .npmrc, .nvmrc, .gitignore, .editorconfig, .env.example     developer configuration
 ├── packages/validation/                                        typed env validation (F2, complete)
-├── packages/database/                                          Prisma baseline schema + migration, client factory/probe, constraint tests (F4 + Phase 0.2, complete)
+├── packages/database/                                          Prisma baseline schema + migration, client factory/probe, constraint tests (F4 + Phase 0.2), Phase 0.3 persistence primitives + outbox queue bridge
 ├── packages/shared-types/                                      Phase 0.1 JSON Schemas, JCS/hashes, identifiers, DTOs/errors, idempotency, preview contracts
 ├── packages/widget-core/                                       Phase 0.1 trusted registry: faq fixture schema v1, build manifest, samples
 ├── apps/api/                                                   NestJS API shell: /healthz + /readyz, security/limits/logger/shutdown (F5, complete)
@@ -282,15 +301,17 @@ excluded from Prettier reformatting so the architecture record stays stable.
 ├── docs/deployment/ci.md                                       CI runbook, security policy, verified branch-protection settings (F8, complete)
 ├── docs/architecture/reviews/foundation-exit-review.md         foundation exit review, pins, Prisma path, Phase 0 handoff (F9, complete)
 ├── docs/architecture/contracts/phase-0.1-contracts.md          Phase 0.1 contract summary, idempotency/preview rules, acceptance mapping
-└── docs/architecture/contracts/phase-0.2-database-baseline.md  Phase 0.2 schema/migration, constraint evidence, lock-ordering plan, Phase 0.3 handoff
+├── docs/architecture/contracts/phase-0.2-database-baseline.md  Phase 0.2 schema/migration, constraint evidence, lock-ordering plan, Phase 0.3 handoff
+└── docs/architecture/contracts/phase-0.3-persistence-primitives.md  Phase 0.3 idempotency/outbox/audit/lock primitives, queue bridge, race evidence, Phase 0.4 handoff
 ```
 
-Foundation is complete; Phase 0.1 contracts and Phase 0.2 database baseline are complete.
-Next: **Phase 0.3 — persistence primitives** (idempotency reservation/replay/expiry,
-outbox claim/retry/DLQ/cleanup, audit writer, draft row lock, asset pin/GC helpers, real
-PostgreSQL/Redis integration tests; see the Phase 0.2 contract doc §5 and acceptance
-review §10 step 4). Later architecture phases add worker, embed, AI, widget, and editor
-packages only when needed.
+Foundation is complete; Phase 0.1 contracts, Phase 0.2 database baseline, and Phase 0.3
+persistence primitives are complete. Next: **Phase 0.4 — protocol/configuration
+contracts** (iframe protocol v1 + adversarial vectors, CSP/topology templates and
+production config validator, iframe styling/CSP browser spike, embed-domain checker,
+rate-limit policy, contract/CI gates, Phase 0 exit checklist; see the Phase 0.3 contract
+doc §7 and acceptance review §10 step 5). Later architecture phases add worker, embed,
+AI, widget, and editor packages only when needed.
 
 ## Safety and workflow rules
 
