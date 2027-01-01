@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:widgetforge:schema:pointer:v1",
+  "title": "WidgetForge Live Pointer v1",
+  "description": "Small mutable public pointer document for GET /p/{publicId}/live. The manifest hash is sha256 over the exact canonical manifest bytes; allowedDomains is the mutable soft embed policy and is not part of the manifest.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pointerVersion",
+    "publicId",
+    "version",
+    "manifestUrl",
+    "manifestHash",
+    "runtimeMode",
+    "allowedDomains",
+    "updatedAt"
+  ],
+  "properties": {
+    "pointerVersion": {
+      "const": 1
+    },
+    "publicId": {
+      "type": "string",
+      "pattern": "^wf_[A-Z2-7]{26}$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "manifestUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?/m/wd_[A-Z2-7]{26}/v/[1-9][0-9]*/[0-9a-f]{64}/manifest\\.json$"
+    },
+    "manifestHash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "runtimeMode": {
+      "enum": ["shadow-dom", "sandboxed-iframe"]
+    },
+    "allowedDomains": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^(?:\\[[0-9a-f:]+\\]|(?:\\*\\.)?(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*)$"
+      }
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+    }
+  }
+}

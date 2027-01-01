@@ -1,0 +1,31 @@
+{
+  "fromSchemaVersion": 1,
+  "toSchemaVersion": 2,
+  "description": "Template for a future FAQ schema v1 -> v2 migration fixture. Replace input/expected when adding a new schema version; there is intentionally no v2 migration in Phase 0.1.",
+  "input": {
+    "title": "Frequently asked questions",
+    "items": [
+      {
+        "question": "How do I install it?",
+        "answer": "Copy the snippet from the dashboard and paste it into your page."
+      }
+    ],
+    "appearance": {
+      "theme": "light",
+      "accentColor": "#2563eb"
+    }
+  },
+  "expected": {
+    "title": "Frequently asked questions",
+    "items": [
+      {
+        "question": "How do I install it?",
+        "answer": "Copy the snippet from the dashboard and paste it into your page."
+      }
+    ],
+    "appearance": {
+      "theme": "light",
+      "accentColor": "#2563eb"
+    }
+  }
+}

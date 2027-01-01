@@ -4,6 +4,10 @@
 - Repository: public `https://github.com/usmanahmad8/widgetforge` (default branch `main`)
 - Reviewed baseline commit: `f610d26659f820d69001bc84167ae4e4a8a47d70` (`docs: record F8 activation and branch protection (#1)`)
 - This F9 document was merged through a follow-up docs pull request after the baseline was verified.
+- Post-exit update (2027-01-01): **Phase 0.1 — wait-free contract artifacts completed** in
+  `packages/shared-types` (121 tests) and `packages/widget-core` (12 tests); see
+  [`../contracts/phase-0.1-contracts.md`](../contracts/phase-0.1-contracts.md). Phase 0.2
+  (database baseline) is next. The foundation review/baseline below is unchanged.
 - Scope: repository/engineering foundation only. **No publishing domain code, domain schema/migration, production deployment, or Phase 0 work is included or implied complete by this review.**
 
 ## 1. Result

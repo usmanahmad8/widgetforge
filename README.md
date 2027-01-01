@@ -11,12 +11,15 @@ repository is a monorepo built with pnpm workspaces and Turborepo under the
 - CI runbook and security policy: [`docs/deployment/ci.md`](docs/deployment/ci.md)
 - Foundation exit review and Phase 0 handoff:
   [`docs/architecture/reviews/foundation-exit-review.md`](docs/architecture/reviews/foundation-exit-review.md)
+- Phase 0.1 contract artifacts:
+  [`docs/architecture/contracts/phase-0.1-contracts.md`](docs/architecture/contracts/phase-0.1-contracts.md)
 
 ## Foundation status
 
 The architecture is owner-approved and the repository foundation was built in stages
-(F0–F9 in the foundation plan). **F0–F9 are complete — the foundation is closed and
-handed off to Phase 0.1. Phase 0 has not started.**
+(F0–F9 in the foundation plan). **F0–F9 are complete — the foundation is closed. Phase
+0.1 (wait-free contract artifacts) is also complete; Phase 0.2 (database baseline) is
+next.**
 
 - F0: implementation approval, prerequisites verified, and Git initialized locally on
   `main` (the initial commit, public GitHub remote, and push followed in F8 after
@@ -79,9 +82,20 @@ handed off to Phase 0.1. Phase 0 has not started.**
   clean worktree all passed. All ten exit criteria are checked; pinned versions, the
   Prisma path, known caveats, and the Phase 0 handoff are recorded in
   [`docs/architecture/reviews/foundation-exit-review.md`](docs/architecture/reviews/foundation-exit-review.md).
-  **Next action: Phase 0.1 — wait-free contract artifacts** (schemas, identifiers,
-  JCS/crypto vectors, DTOs/errors, idempotency vectors, registry fixture). Phase 0 has
-  not started; O-1/O-2/O-3 and the separate iframe security approval (H-08) remain open.
+  Its handoff identified Phase 0.1 as the next action; Phase 0.1 is now complete.
+- Phase 0.1 (complete 2027-01-01): `packages/shared-types` (`@widgetforge/shared-types`,
+  **121 tests**) and `packages/widget-core` (`@widgetforge/widget-core`, **12 tests**)
+  add pointer/manifest/preview JSON Schemas + Zod validators, identifier/hash/manifest
+  URL helpers, RFC 8785 JCS + SHA-256 golden vectors (including the field-change
+  matrix), publish/rollback DTOs and headers, the stable error catalog + envelope,
+  idempotency fingerprint vectors and behavior contract, preview capability contracts,
+  and the `faq` registry fixture (schema v1, defaults, limits, validation messages,
+  migration template, registry build manifest + real fixture SRI, sample config and
+  manifest). See
+  [`docs/architecture/contracts/phase-0.1-contracts.md`](docs/architecture/contracts/phase-0.1-contracts.md).
+  **Next: Phase 0.2 — baseline database migration** (fresh PostgreSQL migration with
+  raw-SQL FKs/checks/triggers/indexes + constraint tests). O-1/O-2/O-3 and the separate
+  iframe security approval (H-08) remain open; ADR-0004 iframe runtime stays disabled.
 
 **Development environment on this Windows host:** native Windows `turbo.exe` is blocked
 by Windows Smart App Control, so **run project commands inside WSL Ubuntu**, not from
@@ -220,9 +234,9 @@ running locally for later foundation steps. WSL can reach them at `127.0.0.1:543
 | `pnpm format`                                                    | Format the repository with Prettier                                                                                              |
 | `pnpm format:check`                                              | Verify formatting without changing files                                                                                         |
 | `pnpm lint`                                                      | Run ESLint across the repository                                                                                                 |
-| `pnpm build`                                                     | Build all workspace packages via Turborepo (currently 4; web build needs `NEXT_PUBLIC_API_BASE_URL` or root `.env`)              |
-| `pnpm typecheck`                                                 | Type-check all workspace packages (currently 4; web runs `next typegen` first)                                                   |
-| `pnpm test`                                                      | Run unit tests via Turborepo (currently 4 packages / 80 tests)                                                                   |
+| `pnpm build`                                                     | Build all workspace packages via Turborepo (currently 6; web build needs `NEXT_PUBLIC_API_BASE_URL` or root `.env`)              |
+| `pnpm typecheck`                                                 | Type-check all workspace packages (currently 6; web runs `next typegen` first)                                                   |
+| `pnpm test`                                                      | Run unit tests via Turborepo (currently 6 packages / 213 tests)                                                                  |
 | `pnpm test:integration`                                          | DB probe + API health/readiness tests against live services; export `DATABASE_URL` and `REDIS_URL` (or `TEST_*` overrides) first |
 | `pnpm dev`                                                       | Start persistent dev tasks — currently only `apps/web` (`next dev`, default port 3000; API has `build` + `start` only)           |
 | `pnpm db:validate`, `pnpm db:generate`, `pnpm db:migrate:deploy` | Prisma database tasks (`packages/database`; see its README)                                                                      |
@@ -243,17 +257,21 @@ excluded from Prettier reformatting so the architecture record stays stable.
 ├── .npmrc, .nvmrc, .gitignore, .editorconfig, .env.example     developer configuration
 ├── packages/validation/                                        typed env validation (F2, complete)
 ├── packages/database/                                          Prisma client factory + probe, model-less schema (F4, complete)
+├── packages/shared-types/                                      Phase 0.1 JSON Schemas, JCS/hashes, identifiers, DTOs/errors, idempotency, preview contracts
+├── packages/widget-core/                                       Phase 0.1 trusted registry: faq fixture schema v1, build manifest, samples
 ├── apps/api/                                                   NestJS API shell: /healthz + /readyz, security/limits/logger/shutdown (F5, complete)
 ├── apps/web/                                                   Next.js App Router shell, Tailwind + shadcn/ui Button, security headers (F6, complete)
 ├── infrastructure/docker/                                      compose.yaml + README for local PostgreSQL/Redis (F3, complete)
 ├── .github/workflows/ci.yml                                    active GitHub Actions CI pipeline, pinned actions/services (F8, complete)
 ├── docs/deployment/ci.md                                       CI runbook, security policy, verified branch-protection settings (F8, complete)
-└── docs/architecture/reviews/foundation-exit-review.md         foundation exit review, pins, Prisma path, Phase 0 handoff (F9, complete)
+├── docs/architecture/reviews/foundation-exit-review.md         foundation exit review, pins, Prisma path, Phase 0 handoff (F9, complete)
+└── docs/architecture/contracts/phase-0.1-contracts.md          Phase 0.1 contract summary, idempotency/preview rules, acceptance mapping
 ```
 
-Foundation is complete. Next: **Phase 0.1 — wait-free contract artifacts** (see the exit
-review §6). Later architecture phases add worker, embed, AI, widget, and editor packages
-only when needed.
+Foundation is complete and Phase 0.1 contract artifacts are complete. Next: **Phase 0.2
+— database baseline** (baseline Prisma migration + constraint tests on fresh PostgreSQL;
+see the Phase 0.1 contract doc §6 and acceptance review §10 step 3). Later architecture
+phases add worker, embed, AI, widget, and editor packages only when needed.
 
 ## Safety and workflow rules
 

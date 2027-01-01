@@ -1,0 +1,25 @@
+export {
+  FAQ_DEFAULTS,
+  FAQ_LIMITS,
+  FAQ_REGISTRY_ENTRY,
+  FAQ_RUNTIME_MODE,
+  FAQ_SCHEMA_VERSION,
+  FAQ_TYPE_ID,
+  FAQ_TYPE_VERSION,
+  FAQ_VALIDATION_MESSAGES,
+  faqConfigV1Schema,
+  faqMigrationFixtureTemplateSchema,
+  normalizeFaqConfig,
+  registryBuildEntryExample,
+  registryBuildEntrySchema,
+  registryBuildKey,
+  registryBuildManifestSchema,
+  runtimeFromBuildEntry,
+} from './faq.js';
+export type {
+  FaqConfigV1,
+  FaqConfigV1Input,
+  FaqMigrationFixtureTemplate,
+  RegistryBuildEntry,
+  RegistryBuildManifest,
+} from './faq.js';

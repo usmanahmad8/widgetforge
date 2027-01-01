@@ -1,0 +1,13 @@
+{
+  "buildManifestVersion": 1,
+  "entries": {
+    "faq@1.0.0": {
+      "typeId": "faq",
+      "typeVersion": "1.0.0",
+      "runtimeMode": "shadow-dom",
+      "supportedSchemaVersions": [1],
+      "bundleUrl": "https://cdn.widgetforge.example/sdk/v1/types/faq/1.0.0/faq.8b7c6d5e.js",
+      "integrity": "sha384-xLYEtQlIfunGwxXN20Tfik5AFACX8wzTdTDkCy3hXu+b02222NJWUlmC8/vkLIAI"
+    }
+  }
+}

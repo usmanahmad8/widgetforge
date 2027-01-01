@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:widgetforge:schema:preview-manifest:v1",
+  "title": "WidgetForge Ephemeral Preview Manifest Envelope",
+  "description": "Ephemeral preview manifest: all required production manifest fields plus version 0 and ephemeral true. Accepted only by preview shell/frame variants; never accepted as a stored production manifest. Preview manifests have no stored-version or contentDigest semantics.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "manifestVersion",
+    "deliveryId",
+    "version",
+    "ephemeral",
+    "publishedAt",
+    "type",
+    "runtime",
+    "locale",
+    "config"
+  ],
+  "properties": {
+    "manifestVersion": {
+      "const": 1
+    },
+    "deliveryId": {
+      "type": "string",
+      "pattern": "^wd_[A-Z2-7]{26}$"
+    },
+    "version": {
+      "const": 0
+    },
+    "ephemeral": {
+      "const": true
+    },
+    "publishedAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$"
+    },
+    "type": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "schemaVersion"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-((?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+([0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$"
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "bundle", "integrity"],
+      "properties": {
+        "mode": {
+          "enum": ["shadow-dom", "sandboxed-iframe"]
+        },
+        "bundle": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://[^\\s]+$"
+        },
+        "integrity": {
+          "type": "string",
+          "pattern": "^sha(?:256|384|512)-[A-Za-z0-9+/_-]+={0,2}$"
+        }
+      }
+    },
+    "locale": {
+      "type": "string",
+      "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+    },
+    "config": {
+      "type": "object"
+    }
+  }
+}
