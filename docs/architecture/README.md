@@ -36,7 +36,7 @@ for the gate and owner of each.
 
 | Plan | Status | Date | Summary |
 |---|---|---|---|
-| [Repository Foundation Implementation Plan](./plans/repository-foundation-plan.md) | **F0–F8 COMPLETE; F9 not started** | 2027-01-01 | Root pnpm + Turborepo workspace, lockfile, `packages/validation` (39 tests), local `infrastructure/docker/compose.yaml` (pinned PostgreSQL 18.6-alpine + Redis 8.10-alpine, running healthy), `packages/database` (Prisma 7.10.1, model-less schema confirmed, lazy client factory + `SELECT 1` probe; 9 unit tests + 1 live PostgreSQL integration test), `apps/api` (NestJS 12.8.0 ESM shell with `/healthz` + real-dependency `/readyz`, CORS/Helmet/timeouts/validation/log-level-aware redacting logger/graceful shutdown; 21 unit tests + 9 Supertest integration tests), and `apps/web` (Next.js 16.5.3 App Router, React 19.3.1, Tailwind CSS 4.3.5, shadcn/ui radix-nova Button, minimal real shell page with API health link, env boundary, baseline security headers/CSP, client-bundle leak check; 11 unit tests). F1–F7 checks pass in WSL Ubuntu 26.04.1 with exact Linux Node 26.15.1 / pnpm 12.31.0 / Turbo 2.11.19; web production build succeeds with placeholder public env, and F7 local verification passed on 2027-01-01 with a gitignored `.env` copied from `.env.example` and healthy Compose services (80 unit + 10 integration tests, forced-fresh build, live API/web smoke). F8 added `.github/workflows/ci.yml` and `docs/deployment/ci.md` (all §7 stages, pinned action SHAs, pinned services, audit/gitleaks, `ci-gate`; validated with actionlint 1.7.12, audit, gitleaks, and clean-copy command simulation), then after explicit owner approval: initial commit `17a8426`, public GitHub remote `https://github.com/usmanahmad8/widgetforge.git`, push to `main`, green GitHub Actions run `53055442487` (all seven jobs including `ci-gate`), and `main` branch protection/security settings applied (PR required, strict `ci-gate`, 0 required approvals as an owner-approved solo-maintainer adjustment, stale-approval dismissal, conversation resolution, admins enforced, no force-push/deletion, Actions SHA pinning required, default workflow read, native secret scanning/push protection enabled). Native Windows `turbo.exe` remains blocked by Smart App Control and is not used. F9 (exit review) not yet implemented. |
+| [Repository Foundation Implementation Plan](./plans/repository-foundation-plan.md) | **F0–F9 COMPLETE — foundation closed; Phase 0.1 handoff ready; Phase 0 not started** | 2027-01-01 | Root pnpm + Turborepo workspace, lockfile, `packages/validation` (39 tests), local `infrastructure/docker/compose.yaml` (pinned PostgreSQL 18.6-alpine + Redis 8.10-alpine, running healthy), `packages/database` (Prisma 7.10.1, model-less schema confirmed, lazy client factory + `SELECT 1` probe; 9 unit tests + 1 live PostgreSQL integration test), `apps/api` (NestJS 12.8.0 ESM shell with `/healthz` + real-dependency `/readyz`, CORS/Helmet/timeouts/validation/log-level-aware redacting logger/graceful shutdown; 21 unit tests + 9 Supertest integration tests), and `apps/web` (Next.js 16.5.3 App Router, React 19.3.1, Tailwind CSS 4.3.5, shadcn/ui radix-nova Button, minimal real shell page with API health link, env boundary, baseline security headers/CSP, client-bundle leak check; 11 unit tests). F1–F7 checks pass in WSL Ubuntu 26.04.1 with exact Linux Node 26.15.1 / pnpm 12.31.0 / Turbo 2.11.19; web production build succeeds with placeholder public env, and F7 local verification passed on 2027-01-01 with a gitignored `.env` copied from `.env.example` and healthy Compose services (80 unit + 10 integration tests, forced-fresh build, live API/web smoke). F8 added `.github/workflows/ci.yml` and `docs/deployment/ci.md` (all §7 stages, pinned action SHAs, pinned services, audit/gitleaks, `ci-gate`; validated with actionlint 1.7.12, audit, gitleaks, and clean-copy command simulation), then after explicit owner approval: initial commit `17a8426`, public GitHub remote `https://github.com/usmanahmad8/widgetforge.git`, push to `main`, green GitHub Actions run `53055442487` (all seven jobs including `ci-gate`), and `main` branch protection/security settings applied (PR required, strict `ci-gate`, 0 required approvals as an owner-approved solo-maintainer adjustment, stale-approval dismissal, conversation resolution, admins enforced, no force-push/deletion, Actions SHA pinning required, default workflow read, native secret scanning/push protection enabled). F9 exit review passed on a fresh GitHub clone at `f610d26` (frozen install, format, lint, typecheck, 80 unit tests, db:validate, placeholder-env build, 10 live integration tests, audit, gitleaks, clean worktree); all ten §10 criteria checked and Phase 0.1 handoff recorded in [Foundation Exit Review and Phase 0 Handoff](./reviews/foundation-exit-review.md). Phase 0 not started. Native Windows `turbo.exe` remains blocked by Smart App Control and is not used. |
 
 ### Foundation kickoff decisions approved 2026-12-31 (F0)
 
@@ -259,7 +259,32 @@ required); Actions `sha_pinning_required` enabled; default workflow permissions 
 enabled. Dependabot security updates, non-provider secret patterns, and validity checks
 remain disabled (not changed). Activation verification used the `main` push run; the
 follow-up docs pull request exercises the `pull_request` trigger. Settings and runbook
-are in `docs/deployment/ci.md`. **F8 is complete; F9 has not started.**
+are in `docs/deployment/ci.md`. **F8 is complete.**
+
+F9 execution status — **COMPLETE (2027-01-01); foundation exit review PASS; Phase 0.1
+handoff ready:** after explicit owner approval for GitHub activation and the subsequent
+owner-approved solo-maintainer branch-protection adjustment (0 required approving
+reviews, retaining PR + strict `ci-gate` + conversation resolution + admin enforcement +
+blocked force-push/deletion), F8 docs PR #1 passed `pull_request` runs `53056033785`
+and `53057368783`, merged as squash commit `f610d26`; post-merge `main` CI run
+`53058069464` passed all seven jobs. F9 cloned the public repository fresh at `f610d26`
+(115 tracked files, no `.env`, no tracked secret env files) and verified in WSL Ubuntu
+26.04.1 with Node 26.15.1 / pnpm 12.31.0 / Turbo 2.11.19: gitleaks 8.30.1 directory scan
+no leaks; `pnpm install --frozen-lockfile`; `format:check`; `lint`; `typecheck` (6
+tasks); `test` (6 tasks, **80 unit tests**: validation 39, database 9, API 21, web 11);
+`db:validate`; `build` (4 tasks, placeholder public env only, 11-file client-bundle
+check); `test:integration` (4 tasks, **10 tests** against real local PostgreSQL +
+Redis); `pnpm audit --prod --audit-level=high` no known vulnerabilities; clean worktree
+after checks; LICENSE present and root + 4 package manifests declare AGPL-3.0-only.
+[Foundation Exit Review and Phase 0 Handoff](./reviews/foundation-exit-review.md) records
+all ten checked exit criteria, verified F0 kickoff decisions, remaining pinned
+versions/providers/actions/images, the model-less Prisma path and Phase 0 baseline
+migration requirements, known non-blocking caveats, and the Phase 0 handoff in
+acceptance-review §10 order. **Next action: Phase 0.1 — wait-free contract artifacts**
+(pointer/manifest/preview schemas, identifier/hash helpers, JCS/crypto golden vectors,
+DTOs/error catalog, idempotency vectors, registry fixture). Phase 0 has not started;
+O-1/O-2/O-3 and H-08 remain open; ADR-0004 iframe runtime remains disabled; no
+production deployment, migration, or domain code exists.
 
 ## Architecture decision records
 

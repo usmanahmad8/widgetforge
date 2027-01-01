@@ -220,5 +220,9 @@ API client for future changes; never paste tokens into chat or logs.
 | Enable GitHub-native secret scanning / push protection | ✅ Already enabled and verified enabled |
 | Enforce Actions SHA pinning | ✅ `sha_pinning_required: true` (enabled F8) |
 
-F8 is complete (2027-01-01). F9 — foundation exit review and Phase 0 handoff — has not
-started.
+F8 is complete (2027-01-01). The follow-up docs PR #1 passed `pull_request` runs
+`53056033785` and `53057368783`, merged as squash commit `f610d26`; post-merge `main`
+run `53058069464` passed all seven jobs. F9 exit review then passed on a fresh clone at
+`f610d26`; see
+[`foundation-exit-review.md`](../architecture/reviews/foundation-exit-review.md). Phase 0
+has not started (next: Phase 0.1 contract artifacts).

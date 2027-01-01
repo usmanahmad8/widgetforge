@@ -9,11 +9,14 @@ repository is a monorepo built with pnpm workspaces and Turborepo under the
 - Foundation implementation plan:
   [`docs/architecture/plans/repository-foundation-plan.md`](docs/architecture/plans/repository-foundation-plan.md)
 - CI runbook and security policy: [`docs/deployment/ci.md`](docs/deployment/ci.md)
+- Foundation exit review and Phase 0 handoff:
+  [`docs/architecture/reviews/foundation-exit-review.md`](docs/architecture/reviews/foundation-exit-review.md)
 
 ## Foundation status
 
-The architecture is owner-approved and the repository foundation is being built in
-stages (F0–F9 in the foundation plan). **F0–F8 are complete.** The next stage is F9.
+The architecture is owner-approved and the repository foundation was built in stages
+(F0–F9 in the foundation plan). **F0–F9 are complete — the foundation is closed and
+handed off to Phase 0.1. Phase 0 has not started.**
 
 - F0: implementation approval, prerequisites verified, and Git initialized locally on
   `main` (the initial commit, public GitHub remote, and push followed in F8 after
@@ -70,7 +73,15 @@ stages (F0–F9 in the foundation plan). **F0–F8 are complete.** The next stag
   or deletion); Actions SHA pinning is required; default workflow permissions are read;
   native secret scanning and push protection are enabled. A second reviewer can be
   re-enabled later if a collaborator is added.
-- F9: foundation exit review and Phase 0 handoff — not started.
+- F9: foundation exit review **PASS** on a fresh GitHub clone at `f610d26` — frozen
+  install, format, lint, typecheck, **80 unit tests**, Prisma validation, production
+  build with placeholder public env, **10 integration tests**, audit, gitleaks, and a
+  clean worktree all passed. All ten exit criteria are checked; pinned versions, the
+  Prisma path, known caveats, and the Phase 0 handoff are recorded in
+  [`docs/architecture/reviews/foundation-exit-review.md`](docs/architecture/reviews/foundation-exit-review.md).
+  **Next action: Phase 0.1 — wait-free contract artifacts** (schemas, identifiers,
+  JCS/crypto vectors, DTOs/errors, idempotency vectors, registry fixture). Phase 0 has
+  not started; O-1/O-2/O-3 and the separate iframe security approval (H-08) remain open.
 
 **Development environment on this Windows host:** native Windows `turbo.exe` is blocked
 by Windows Smart App Control, so **run project commands inside WSL Ubuntu**, not from
@@ -236,11 +247,13 @@ excluded from Prettier reformatting so the architecture record stays stable.
 ├── apps/web/                                                   Next.js App Router shell, Tailwind + shadcn/ui Button, security headers (F6, complete)
 ├── infrastructure/docker/                                      compose.yaml + README for local PostgreSQL/Redis (F3, complete)
 ├── .github/workflows/ci.yml                                    active GitHub Actions CI pipeline, pinned actions/services (F8, complete)
-└── docs/deployment/ci.md                                       CI runbook, security policy, verified branch-protection settings (F8, complete)
+├── docs/deployment/ci.md                                       CI runbook, security policy, verified branch-protection settings (F8, complete)
+└── docs/architecture/reviews/foundation-exit-review.md         foundation exit review, pins, Prisma path, Phase 0 handoff (F9, complete)
 ```
 
-Next stage: F9 foundation exit review and Phase 0 handoff. Later architecture phases add
-worker, embed, AI, widget, and editor packages only when needed.
+Foundation is complete. Next: **Phase 0.1 — wait-free contract artifacts** (see the exit
+review §6). Later architecture phases add worker, embed, AI, widget, and editor packages
+only when needed.
 
 ## Safety and workflow rules
 
