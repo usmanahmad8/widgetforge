@@ -3,7 +3,9 @@
 - Status: **COMPLETE (2027-01-01, local implementation verified in WSL)**
 - Post-handoff update (2027-01-02): Phase 0.2 (database baseline) completed; see
   [`phase-0.2-database-baseline.md`](./phase-0.2-database-baseline.md). Phase 0.3
-  (persistence primitives) is next.
+  (persistence primitives) completed 2027-01-02; see
+  [`phase-0.3-persistence-primitives.md`](./phase-0.3-persistence-primitives.md). Phase
+  0.4 (protocol/configuration contracts) is next.
 - Requirement source:
   [`widget-publishing-acceptance-review.md`](../reviews/widget-publishing-acceptance-review.md)
   §9.1 and §10 step 2 (Phase 0.1); approved architecture ADR-0001…0004 and design §6.5,

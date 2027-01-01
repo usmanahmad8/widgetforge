@@ -1,6 +1,12 @@
 # Phase 0.2 — Database Baseline (Prisma + Reviewed Raw SQL)
 
 - Status: **COMPLETE (2027-01-02, implemented and verified locally in WSL against fresh PostgreSQL 18.6)**
+- Post-handoff update (2027-01-02): Phase 0.3 (persistence primitives) completed on top of
+  this unchanged baseline schema — see
+  [`phase-0.3-persistence-primitives.md`](./phase-0.3-persistence-primitives.md). The §3
+  purge/restore race matrix was exercised against the lock primitives in
+  `packages/database/test/integration/locks.integration.test.ts`; full worker wiring
+  remains Phase 2b/3a work. This Phase 0.2 record below is unchanged.
 - Requirement source: acceptance review
   [`§9.2`](../reviews/widget-publishing-acceptance-review.md) items 8–9 and §10 step 3
   (Phase 0.2); approved design §8.2–§8.5; ADR-0001.
@@ -146,10 +152,10 @@ worker-facing workflow:
   tests only). No new runtime dependency; no production dependency change.
 - Local Compose PostgreSQL 18.6 remains running; no migration reset, database drop, or
   production action was performed.
-- **Not yet run:** GitHub Actions for this change (it is uncommitted). CI is expected to
-  exercise the new `integration` job steps — fresh-database `db:migrate:deploy`,
-  `db:drift:check`, and the 20 integration tests — and must be green before merge (PR
-  flow, explicit owner approval required to commit/push).
+- **CI (completed after implementation):** PR #4 run `53186737730` and post-merge `main`
+  run `53186968108` passed all seven jobs, including the new integration steps
+  (fresh-database `db:migrate:deploy`, `db:drift:check`, 20 integration tests). The
+  baseline was squash-merged as `f686017` on 2027-01-02 (explicit owner approval).
 
 ## 5. Handoff to Phase 0.3
 

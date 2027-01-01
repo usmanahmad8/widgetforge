@@ -13,3 +13,5 @@ minimumReleaseAgeExclude:
 allowBuilds:
   '@prisma/engines': true
   prisma: true
+  # Optional native accelerator for msgpackr (BullMQ). Not built: pure-JS fallback is used.
+  msgpackr-extract: false

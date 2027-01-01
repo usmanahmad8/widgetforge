@@ -9,6 +9,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./outbox-queue": {
+      "types": "./dist/outbox-queue.d.ts",
+      "import": "./dist/outbox-queue.js"
     }
   },
   "types": "./dist/index.d.ts",
@@ -32,7 +36,10 @@
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
-    "@prisma/client": "7.10.1"
+    "@prisma/client": "7.10.1",
+    "@widgetforge/shared-types": "workspace:*",
+    "bullmq": "6.9.13",
+    "ioredis": "6.2.0"
   },
   "devDependencies": {
     "@types/node": "26.6.12",

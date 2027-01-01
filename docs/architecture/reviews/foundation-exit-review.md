@@ -10,8 +10,13 @@
 - Post-exit update (2027-01-02): **Phase 0.2 — database baseline completed** in
   `packages/database` (baseline migration + 10 baseline integration tests + probe); see
   [`../contracts/phase-0.2-database-baseline.md`](../contracts/phase-0.2-database-baseline.md).
-  Phase 0.3 (persistence primitives) is next. The foundation review/baseline below is
-  unchanged.
+- Post-exit update (2027-01-02): **Phase 0.3 — persistence primitives completed** in
+  `packages/database` (idempotency, outbox retry/DLQ/cleanup, BullMQ queue bridge on real
+  Redis, audit writer, widget/draft/asset lock helpers + race tests; 14 new unit and 33
+  new integration tests); see
+  [`../contracts/phase-0.3-persistence-primitives.md`](../contracts/phase-0.3-persistence-primitives.md).
+  Phase 0.4 (protocol/configuration contracts) is next. The foundation review/baseline
+  below is unchanged.
 - Scope: repository/engineering foundation only. **No publishing domain code, domain schema/migration, production deployment, or Phase 0 work is included or implied complete by this review.**
 
 ## 1. Result
